@@ -1,968 +1,719 @@
 <!DOCTYPE html>
-<html lang="ru" id="dz5-v2">
+<html lang="ru">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Домашка 5: клеточный цикл</title>
+<title>Домашка 5: клеточный цикл, митоз и мейоз</title>
 <style>
-:root {
-  --bg:#f3f7f6; --card:#fff; --ink:#15231f; --muted:#5b6b66; --line:#e2ebe7;
-  --acc:#0f766e; --acc-d:#0b5a54; --acc-s:#e7f5f3;
-  --warn-bg:#fff6d8; --warn-ink:#7a5300; --warn-line:#f0d48a;
-  --ok:#0b7a4b; --bad:#b42318; --sh:0 6px 20px rgba(15,40,34,.08); --r:16px;
-}
-* { box-sizing:border-box; }
-html, body { margin:0; background:var(--bg); color:var(--ink);
-  font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
-  overflow-x:hidden; max-width:100%; }
-img, svg, table { max-width:100%; }
-img { height:auto; }
-header.app { background:var(--card); padding:.7rem 1rem .45rem; box-shadow:0 1px 0 var(--line); }
-header.app h1 { margin:0; font-size:1.15rem; font-weight:700; letter-spacing:-.02em; }
-header.app p { margin:0; color:var(--muted); font-size:.9rem; }
-.progress { margin:.55rem 0 0; }
-.progress .lab { display:flex; justify-content:space-between; font-size:.8rem; color:var(--muted); margin-bottom:.25rem; }
-.bar { height:8px; background:#e6eeec; border-radius:99px; overflow:hidden; }
-.bar > i { display:block; height:100%; width:0; background:var(--acc); border-radius:99px; transition:width .25s ease; }
-nav.tabs {
-  position:sticky; top:0; z-index:20; background:var(--card);
-  display:grid; grid-template-columns:repeat(5,1fr);
-  gap:4px; padding:6px 6px 8px;
-  box-shadow:0 6px 16px rgba(15,40,34,.06); border-bottom:1px solid var(--line);
-}
-nav.tabs button {
-  appearance:none; border:0; background:transparent;
-  color:var(--muted); font:inherit; font-size:12.5px; font-weight:600;
-  line-height:1.2; padding:8px 2px; min-height:44px; border-radius:10px; cursor:pointer;
-}
-nav.tabs button[aria-selected="true"] { background:var(--acc-s); color:var(--acc-d); }
-main { max-width:28rem; margin:0 auto; padding:12px 12px 88px; }
-.panel { display:none; }
-.panel.on { display:block; }
-.card { background:var(--card); border-radius:var(--r); box-shadow:var(--sh); padding:14px 14px 12px; margin:0 0 12px; }
-.grid { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
-.pill { display:flex; justify-content:space-between; align-items:baseline; gap:8px;
-  background:var(--card); box-shadow:var(--sh); border-radius:12px; padding:10px 12px;
-  text-decoration:none; color:inherit; }
-.pill span { color:var(--muted); font-size:.8rem; }
-.pill b { font-size:.98rem; letter-spacing:-.01em; word-break:break-word; }
-.pill.wide { grid-column:1 / -1; }
-.pill[data-warn] { background:var(--warn-bg); }
-.task-head { display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px; }
-.badge { display:inline-flex; align-items:center; justify-content:center;
-  min-width:2.4rem; height:1.8rem; padding:0 8px; background:var(--acc); color:#fff;
-  border-radius:999px; font-weight:700; font-size:.9rem; }
-.chk { font-size:.9rem; color:var(--muted); display:flex; align-items:center; gap:6px; }
-.chk input { width:18px; height:18px; accent-color:var(--acc); }
-.q { margin:0 0 10px; }
-.answer { background:var(--acc-s); border-radius:12px; padding:10px 12px; margin:0 0 8px; }
-.answer span { display:block; font-size:.75rem; letter-spacing:.04em; text-transform:uppercase; color:var(--acc-d); font-weight:600; }
-.answer b { display:block; font-size:1.45rem; line-height:1.2; letter-spacing:-.02em; }
-table.map { width:100%; border-collapse:collapse; table-layout:fixed; margin:0 0 8px; font-size:.92rem; }
-table.map th, table.map td { text-align:center; padding:7px 2px; }
-table.map th { color:var(--muted); font-weight:600; font-size:.75rem; }
-table.map td { background:var(--acc-s); font-weight:700; font-size:1.05rem; }
-table.map td:first-child { border-radius:8px 0 0 8px; }
-table.map td:last-child { border-radius:0 8px 8px 0; }
-.banner { background:var(--warn-bg); color:var(--warn-ink); border:1px solid var(--warn-line);
-  border-radius:12px; padding:10px 12px; margin:0 0 8px; font-size:.92rem; }
-.why { margin:4px 0 0; }
-.why summary { list-style:none; cursor:pointer; user-select:none; background:var(--bg);
-  border-radius:12px; padding:11px 14px; font-weight:650; color:var(--acc-d);
-  min-height:44px; display:flex; align-items:center; }
-.why summary::-webkit-details-marker { display:none; }
-.why summary::after { content:"▾"; margin-left:auto; }
-.why[open] summary::after { content:"▴"; }
-.why p { margin:8px 2px 2px; }
-button.btn { appearance:none; border:0; background:var(--acc); color:#fff;
-  font:inherit; font-weight:650; border-radius:12px; padding:12px 16px; min-height:44px; cursor:pointer; width:100%; }
-.row { display:flex; flex-wrap:wrap; gap:6px; margin:8px 0; }
-.row button.seg { appearance:none; border:0; background:#eef3f1; color:var(--ink);
-  font:inherit; font-weight:600; font-size:.9rem; border-radius:999px; padding:8px 12px; min-height:40px; cursor:pointer; }
-.row button.seg[aria-pressed="true"] { background:var(--acc); color:#fff; }
-.counts { display:grid; grid-template-columns:1fr 1fr 1fr; gap:6px; margin:8px 0; }
-.counts div { background:var(--acc-s); border-radius:12px; padding:8px 4px; text-align:center; }
-.counts span { display:block; font-size:.7rem; color:var(--muted); }
-.counts b { display:block; font-size:1.15rem; }
-.zoom, .fig svg { width:100%; border-radius:12px; border:1px solid var(--line); background:#fff; display:block; margin:8px 0; }
-.zoom { cursor:zoom-in; }
-.fig { margin:10px 0 14px; }
-.fig .cap { font-size:.88rem; color:var(--muted); margin:0 0 4px; }
-label.field { display:block; font-size:.82rem; color:var(--muted); margin:8px 0 4px; }
-select, input[type="text"] { width:100%; font:inherit; border:1px solid var(--line); border-radius:12px;
-  padding:11px 12px; min-height:44px; background:#fff; max-width:100%; }
-.ok { color:var(--ok); font-weight:650; }
-.bad { color:var(--bad); font-weight:650; }
-table.sheet { width:100%; border-collapse:collapse; font-size:.88rem; }
-table.sheet th, table.sheet td { border-bottom:1px solid var(--line); padding:8px 6px; text-align:left; vertical-align:top; }
-table.sheet th { color:var(--muted); font-weight:600; font-size:.75rem; }
-.topbtn { position:fixed; right:14px; bottom:16px; z-index:30; width:44px; height:44px; border:0; border-radius:50%;
-  background:var(--acc); color:#fff; font-size:1.05rem; box-shadow:0 8px 20px rgba(15,118,110,.35); cursor:pointer;
-  opacity:0; pointer-events:none; transition:opacity .2s; }
-.topbtn.show { opacity:1; pointer-events:auto; }
-#lightbox { display:none; position:fixed; inset:0; z-index:50; background:rgba(10,20,18,.86);
-  padding:16px; align-items:center; justify-content:center; }
-#lightbox.on { display:flex; }
-#lightbox img { max-width:100%; max-height:100%; border-radius:8px; cursor:zoom-out; }
-h2 { font-size:1.15rem; margin:4px 0 10px; }
-.lead { color:var(--muted); margin:0 0 12px; }
-.score { font-size:1.05rem; margin:8px 0; }
+:root { --bg:#f6f4ef; --card:#fff; --ink:#1b1b1b; --muted:#5c5c5c; --line:#d9d4c8; --acc:#1f5f4a; --acc2:#e8f3ee; --warn:#8a4b00; --ok:#0d6a3f; --bad:#a11; }
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin:0; font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color:var(--ink); background:var(--bg); }
+header { background:var(--acc); color:#fff; padding:1.1rem 1rem 1rem; }
+header h1 { margin:0 0 .35rem; font-size:1.35rem; font-weight:650; }
+header p { margin:0; opacity:.92; font-size:.95rem; }
+nav { position:sticky; top:0; z-index:5; background:#163f33; display:flex; flex-wrap:wrap; gap:.25rem; padding:.4rem .6rem; }
+nav a { color:#fff; text-decoration:none; padding:.4rem .65rem; border-radius:6px; font-size:.9rem; }
+nav a:hover, nav a:focus { background:#2a6b54; }
+main { max-width:42rem; margin:0 auto; padding:1rem .9rem 3rem; }
+h2 { font-size:1.2rem; margin:1.6rem 0 .6rem; padding-top:.2rem; }
+h3 { font-size:1.05rem; margin:1.2rem 0 .45rem; }
+p { margin:.5rem 0; }
+.card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:.9rem 1rem; margin: .8rem 0; }
+.muted { color:var(--muted); }
+.note, .warn-box { background:#fff6e8; border:1px solid #ead2a8; border-radius:10px; padding:.7rem .85rem; color:var(--warn); }
+img { max-width:100%; height:auto; border-radius:8px; border:1px solid var(--line); display:block; margin:.4rem 0; }
+table { width:100%; border-collapse:collapse; font-size:.92rem; }
+th, td { border-bottom:1px solid var(--line); padding:.4rem .45rem; text-align:left; vertical-align:top; }
+th { background:var(--acc2); }
+td.warn { color:var(--warn); }
+.wrap { overflow-x:auto; }
+details { background:var(--card); border:1px solid var(--line); border-radius:10px; margin:.45rem 0; }
+details[open] { border-color:#b9cfc5; }
+summary { cursor:pointer; padding:.7rem .85rem; list-style:none; }
+summary::-webkit-details-marker { display:none; }
+summary b { margin-right:.25rem; }
+.body { padding:0 .85rem .85rem; }
+.row { display:flex; flex-wrap:wrap; gap:.4rem; margin:.5rem 0; }
+button, select, input { font: inherit; }
+button { background:var(--acc); color:#fff; border:0; border-radius:8px; padding:.5rem .8rem; cursor:pointer; }
+button.ghost { background:#e7eee9; color:var(--ink); }
+button[aria-pressed="true"] { outline:2px solid #0b3; outline-offset:1px; }
+button.ghost[aria-pressed="true"] { background:var(--acc); color:#fff; }
+select, input[type="text"] { border:1px solid var(--line); border-radius:8px; padding:.45rem .55rem; background:#fff; width:100%; max-width:100%; }
+label { display:block; font-size:.88rem; color:var(--muted); margin:.45rem 0 .2rem; }
+.ok { color:var(--ok); font-weight:600; }
+.bad { color:var(--bad); font-weight:600; }
+.counts { display:grid; grid-template-columns:1fr 1fr 1fr; gap:.4rem; margin:.6rem 0; }
+.counts div { background:var(--acc2); border-radius:10px; padding:.55rem .5rem; text-align:center; }
+.counts b { display:block; font-size:1.25rem; }
+.svgs { display:grid; grid-template-columns:1fr 1fr; gap:.6rem; }
+@media (max-width:560px) { .svgs { grid-template-columns:1fr; } .counts { grid-template-columns:1fr; } }
+.fig { background:#fff; border:1px solid var(--line); border-radius:10px; padding:.45rem; }
+.fig p { margin:.3rem .2rem .2rem; font-size:.88rem; }
+svg { width:100%; height:auto; display:block; }
+footer { color:var(--muted); font-size:.85rem; text-align:center; margin-top:2rem; }
 </style>
 </head>
 <body>
-<!-- dz5-v2 -->
-<header class="app">
-  <h1>Домашка 5</h1>
-  <p>Клеточный цикл · митоз и мейоз</p>
-  <div class="progress">
-    <div class="lab"><span>Списала</span><span id="progLab">0 из 36</span></div>
-    <div class="bar"><i id="progBar"></i></div>
-  </div>
+<header>
+  <h1>Домашка 5: клеточный цикл, митоз и мейоз</h1>
+  <p>Ответы, объяснение картинок и пошаговые решения. Можно открыть с телефона, вход не нужен.</p>
 </header>
-<nav class="tabs" role="tablist">
-  <button type="button" role="tab" aria-selected="true" data-tab="answers">Ответы</button>
-  <button type="button" role="tab" data-tab="tasks">Задания</button>
-  <button type="button" role="tab" data-tab="pictures">Картинки</button>
-  <button type="button" role="tab" data-tab="cheat">Шпаргалка</button>
-  <button type="button" role="tab" data-tab="check">Проверь себя</button>
+<nav>
+  <a href="#pictures">Картинки</a>
+  <a href="#answers">Все ответы</a>
+  <a href="#tasks">Задания 172–205</a>
+  <a href="#cheat">Шпаргалка</a>
 </nav>
 <main>
-<section class="panel on" id="panel-answers" data-panel="answers">
-  <h2>Все ответы</h2>
-  <p class="lead">Короткая сетка, чтобы списать. Жёлтые — уточни у учителя. Нажми номер, чтобы открыть решение.</p>
-  <div class="grid">
-<a class="pill" href="#tasks" data-jump="172"><span>172</span><b>208</b></a>
-<a class="pill" href="#tasks" data-jump="173"><span>173</span><b>8</b></a>
-<a class="pill" href="#tasks" data-jump="174"><span>174</span><b>246</b></a>
-<a class="pill" href="#tasks" data-jump="175"><span>175</span><b>125</b></a>
-<a class="pill" href="#tasks" data-jump="176"><span>176</span><b>135</b></a>
-<a class="pill" href="#tasks" data-jump="177"><span>177</span><b>124</b></a>
-<a class="pill" href="#tasks" data-jump="178"><span>178</span><b>146</b></a>
-<a class="pill" href="#tasks" data-jump="179"><span>179</span><b>245</b></a>
-<a class="pill" href="#tasks" data-jump="180"><span>180</span><b>235</b></a>
-<a class="pill" href="#tasks" data-jump="181"><span>181</span><b>136</b></a>
-<a class="pill" href="#tasks" data-jump="182"><span>182</span><b>356</b></a>
-<a class="pill" href="#tasks" data-jump="183"><span>183</span><b>124</b></a>
-<a class="pill" href="#tasks" data-jump="184"><span>184</span><b>234</b></a>
-<a class="pill" href="#tasks" data-jump="185"><span>185</span><b>231654</b></a>
-<a class="pill" href="#tasks" data-jump="186"><span>186</span><b>41523</b></a>
-<a class="pill" href="#tasks" data-jump="187"><span>187</span><b>624153</b></a>
-<a class="pill" href="#tasks" data-jump="188"><span>188</span><b>214365</b></a>
-<a class="pill" href="#tasks" data-jump="189"><span>189</span><b>12453</b></a>
-<a class="pill" href="#tasks" data-jump="190"><span>190</span><b>164532</b></a>
-<a class="pill" href="#tasks" data-jump="191"><span>191</span><b>324651</b></a>
-<a class="pill" href="#tasks" data-jump="192"><span>192</span><b>51432</b></a>
-<a class="pill" href="#tasks" data-jump="193"><span>193</span><b>452316</b></a>
-<a class="pill wide" href="#tasks" data-jump="194"><span>194</span><b>2 / 311232</b></a>
-<a class="pill wide" href="#tasks" data-jump="195"><span>195</span><b>3 / 132113</b></a>
-<a class="pill wide" href="#tasks" data-jump="196"><span>196</span><b>8 / 211222</b></a>
-<a class="pill wide" href="#tasks" data-jump="197"><span>197</span><b>6 / 122212</b></a>
-<a class="pill wide" href="#tasks" data-jump="198"><span>198</span><b>6 / 131211</b></a>
-<a class="pill wide" href="#tasks" data-jump="199"><span>199</span><b>4 / 233213</b></a>
-<a class="pill wide" href="#tasks" data-jump="200"><span>200</span><b>5 / 332131</b></a>
-<a class="pill wide" href="#tasks" data-jump="201" data-warn="1"><span>201</span><b>112211</b></a>
-<a class="pill wide" href="#tasks" data-jump="202"><span>202</span><b>7 / 213312</b></a>
-<a class="pill wide" href="#tasks" data-jump="203" data-warn="1"><span>203</span><b>5 / 1311?1</b></a>
-<a class="pill wide" href="#tasks" data-jump="204"><span>204</span><b>4 / 232121</b></a>
-<a class="pill wide" href="#tasks" data-jump="205"><span>205</span><b>8 / 231313</b></a>
-  </div>
-</section>
+<section id="pictures">
+  <h2>Картинки: объяснение и решение</h2>
+  <p>Оригинальные фото условий 3794, 3822, схем деления, сперматогенеза и овогенеза на сайт не попали (их нельзя было скачать с промежуточной страницы). Ниже — текст условий, перерисованные схемы и таблицы периодов.</p>
 
-<section class="panel" id="panel-tasks" data-panel="tasks">
-  <h2>Задания 172–205</h2>
-  <p class="lead">Сначала условие и ответ, потом кнопка «Почему так?». Отметь «Списала», если уже перенесла в тетрадь.</p>
-<article class="card task" id="t172" data-id="172">
-  <div class="task-head">
-    <span class="badge">172</span>
-    <label class="chk"><input type="checkbox" data-id="172"> Списала</label>
-  </div>
-  <p class="q">Сколько молекул ДНК в ядре клетки перед началом митоза, если в исходной клетке 104 хромосомы?</p>
-  
-  <div class="answer"><span>Ответ</span><b>208</b></div>
-  
-  <details class="why"><summary>Почему так?</summary><p>Перед митозом ДНК уже удвоилась. Было 104 хромосомы по одной молекуле ДНК, стало по две: 104 × 2 = 208.</p></details>
-</article>
-<article class="card task" id="t173" data-id="173">
-  <div class="task-head">
-    <span class="badge">173</span>
-    <label class="chk"><input type="checkbox" data-id="173"> Списала</label>
-  </div>
-  <p class="q">В результате митоза из генеративной клетки пылинки смородины образовался спермий с 8 хромосомами. Сколько хромосом было в генеративной клетке пыльцевого зерна?</p>
-  
-  <div class="answer"><span>Ответ</span><b>8</b></div>
-  
-  <details class="why"><summary>Почему так?</summary><p>Спермий получается митозом, а митоз не меняет число хромосом. Значит, в генеративной клетке тоже 8.</p></details>
-</article>
-<article class="card task" id="t174" data-id="174">
-  <div class="task-head">
-    <span class="badge">174</span>
-    <label class="chk"><input type="checkbox" data-id="174"> Списала</label>
-  </div>
-  <p class="q">Какие процессы происходят во время митоза? 1) рост дочерних клеток  2) формирование веретена деления  3) конъюгация гомологичных хромосом  4) спирализация хромосом  5) удвоение центриолей  6) расхождение сестринских хроматид к полюсам</p>
-  
-  <div class="answer"><span>Ответ</span><b>246</b></div>
-  
-  <details class="why"><summary>Почему так?</summary><p>В митозе: веретено, спирализация и расхождение хроматид — это 2, 4 и 6. Рост клетки и удвоение центриолей идут в интерфазе. Конъюгация бывает только в мейозе.</p></details>
-</article>
-<article class="card task" id="t175" data-id="175">
-  <div class="task-head">
-    <span class="badge">175</span>
-    <label class="chk"><input type="checkbox" data-id="175"> Списала</label>
-  </div>
-  <p class="q">Какие процессы происходят во время интерфазы перед митозом? 1) репликация ДНК  2) синтез белков веретена  3) восстановление ядрышек  4) расхождение центриолей к полюсам  5) увеличение числа митохондрий и пластид  6) обмен гомологичными участками между хромосомами</p>
-  
-  <div class="answer"><span>Ответ</span><b>125</b></div>
-  
-  <details class="why"><summary>Почему так?</summary><p>В интерфазе ДНК копируется, синтезируются белки веретена и размножаются органеллы — 1, 2 и 5. Ядрышко появляется в телофазе, центриоли расходятся в профазе, обмен участками — это кроссинговер в мейозе.</p></details>
-</article>
-<article class="card task" id="t176" data-id="176">
-  <div class="task-head">
-    <span class="badge">176</span>
-    <label class="chk"><input type="checkbox" data-id="176"> Списала</label>
-  </div>
-  <p class="q">Что характерно для телофазы митоза? 1) деспирализация хромосом у полюсов  2) расхождение хроматид к полюсам  3) образование ядерных оболочек  4) синтез ДНК  5) разрушение веретена  6) выстраивание хромосом по экватору</p>
-  
-  <div class="answer"><span>Ответ</span><b>135</b></div>
-  
-  <details class="why"><summary>Почему так?</summary><p>В телофазе хромосомы раскручиваются, вокруг них появляются ядра, веретено исчезает — 1, 3 и 5. Хроматиды расходятся в анафазе, ДНК синтезируется в интерфазе, экватор — метафаза.</p></details>
-</article>
-<article class="card task" id="t177" data-id="177">
-  <div class="task-head">
-    <span class="badge">177</span>
-    <label class="chk"><input type="checkbox" data-id="177"> Списала</label>
-  </div>
-  <p class="q">Что происходит в профазе митоза? 1) спирализация хромосом  2) разрушение ядерной оболочки и ядрышка  3) хромосомы по экватору  4) начало расхождения центриолей к полюсам  5) разрушение веретена  6) разделение сестринских хроматид</p>
-  
-  <div class="answer"><span>Ответ</span><b>124</b></div>
-  
-  <details class="why"><summary>Почему так?</summary><p>В профазе хромосомы уплотняются, ядро исчезает, центриоли расходятся к полюсам — 1, 2 и 4. Экватор — метафаза, веретено исчезает в телофазе, хроматиды разделяются в анафазе.</p></details>
-</article>
-<article class="card task" id="t178" data-id="178">
-  <div class="task-head">
-    <span class="badge">178</span>
-    <label class="chk"><input type="checkbox" data-id="178"> Списала</label>
-  </div>
-  <p class="q">Что происходит в профазе I мейоза? 1) конъюгация хромосом  2) цитокинез  3) уменьшение плоидности  4) кроссинговер  5) метафазная пластинка  6) спирализация хромосом</p>
-  
-  <div class="answer"><span>Ответ</span><b>146</b></div>
-  
-  <details class="why"><summary>Почему так?</summary><p>В профазе I хромосомы уплотняются, гомологи соединяются и обмениваются участками — 1, 4 и 6. Цитокинез и уменьшение плоидности — позже, пластинка — в метафазе I.</p></details>
-</article>
-<article class="card task" id="t179" data-id="179">
-  <div class="task-head">
-    <span class="badge">179</span>
-    <label class="chk"><input type="checkbox" data-id="179"> Списала</label>
-  </div>
-  <p class="q">Что характерно для интерфазы митоза? 1) хромосомы по экватору  2) репликация ДНК  3) расхождение хроматид к полюсам  4) синтез АТФ  5) удвоение центриолей  6) разрушение оболочки ядра</p>
-  
-  <div class="answer"><span>Ответ</span><b>245</b></div>
-  
-  <details class="why"><summary>Почему так?</summary><p>В интерфазе копируется ДНК, запасается энергия и удваиваются центриоли — 2, 4 и 5. Экватор, расхождение хроматид и распад ядра — уже фазы митоза.</p></details>
-</article>
-<article class="card task" id="t180" data-id="180">
-  <div class="task-head">
-    <span class="badge">180</span>
-    <label class="chk"><input type="checkbox" data-id="180"> Списала</label>
-  </div>
-  <p class="q">Что характерно для мейоза у животных? 1) образование соматических клеток  2) короткая интерфаза перед вторым делением  3) два последовательных деления  4) две клетки, идентичные материнской  5) расхождение гомологичных хромосом в разные клетки  6) только одно деление из четырёх фаз</p>
-  
-  <div class="answer"><span>Ответ</span><b>235</b></div>
-  
-  <details class="why"><summary>Почему так?</summary><p>У мейоза два деления подряд, между ними короткая пауза без копирования ДНК, в первом делении гомологи расходятся — 2, 3 и 5. Остальное описывает митоз.</p></details>
-</article>
-<article class="card task" id="t181" data-id="181">
-  <div class="task-head">
-    <span class="badge">181</span>
-    <label class="chk"><input type="checkbox" data-id="181"> Списала</label>
-  </div>
-  <p class="q">Что характерно для мейоза у животных? 1) образование половых клеток  2) формирование спор  3) уменьшение числа хромосом в два раза  4) сохранение диплоидного набора  5) только две дочерние клетки  6) четыре гаплоидные клетки</p>
-  
-  <div class="answer"><span>Ответ</span><b>136</b></div>
-  
-  <details class="why"><summary>Почему так?</summary><p>У животных мейоз даёт половые клетки: число хромосом уменьшается вдвое, получается четыре гаплоидные клетки — 1, 3 и 6. Споры — не про животных. Диплоидный набор и две клетки — митоз.</p></details>
-</article>
-<article class="card task" id="t182" data-id="182">
-  <div class="task-head">
-    <span class="badge">182</span>
-    <label class="chk"><input type="checkbox" data-id="182"> Списала</label>
-  </div>
-  <p class="q">Чем мейоз отличается от митоза? 1) только один цитокинез  2) две клетки, идентичные материнской  3) два деления с короткой интерфазой  4) расходятся только сестринские хроматиды  5) четыре гаплоидные клетки  6) обмен генами между гомологами</p>
-  
-  <div class="answer"><span>Ответ</span><b>356</b></div>
-  
-  <details class="why"><summary>Почему так?</summary><p>У мейоза два деления, четыре гаплоидные клетки и кроссинговер — 3, 5 и 6. Один цитокинез, две одинаковые клетки и расхождение только хроматид — это митоз.</p></details>
-</article>
-<article class="card task" id="t183" data-id="183">
-  <div class="task-head">
-    <span class="badge">183</span>
-    <label class="chk"><input type="checkbox" data-id="183"> Списала</label>
-  </div>
-  <p class="q">Какие понятия нужны, чтобы описать митоз животной клетки? 1) ДНК  2) хромосома  3) рибосома  4) клеточный центр  5) транскрипция  6) трансляция</p>
-  
-  <div class="answer"><span>Ответ</span><b>124</b></div>
-  
-  <details class="why"><summary>Почему так?</summary><p>Митоз описывают через ДНК, хромосомы и клеточный центр (он собирает веретено) — 1, 2 и 4. Рибосома, транскрипция и трансляция — про синтез белка в интерфазе.</p></details>
-</article>
-<article class="card task" id="t184" data-id="184">
-  <div class="task-head">
-    <span class="badge">184</span>
-    <label class="chk"><input type="checkbox" data-id="184"> Списала</label>
-  </div>
-  <p class="q">Какие термины описывают интерфазу животной клетки? 1) веретено деления  2) рост клетки  3) репликация  4) биосинтез  5) конъюгация  6) цитокинез</p>
-  
-  <div class="answer"><span>Ответ</span><b>234</b></div>
-  
-  <details class="why"><summary>Почему так?</summary><p>Интерфаза — это рост, копирование ДНК и биосинтез — 2, 3 и 4. Веретено и цитокинез — сам митоз, конъюгация — мейоз.</p></details>
-</article>
-<article class="card task" id="t185" data-id="185">
-  <div class="task-head">
-    <span class="badge">185</span>
-    <label class="chk"><input type="checkbox" data-id="185"> Списала</label>
-  </div>
-  <p class="q">Последовательность в митозе: 1) разделение центромер  2) спирализация хромосом  3) метафазная пластинка  4) завершение деления цитоплазмы  5) образование ядерной оболочки  6) расхождение хромосом к полюсам</p>
-  
-  <div class="answer"><span>Ответ</span><b>231654</b></div>
-  
-  <details class="why"><summary>Почему так?</summary><p>Сначала хромосомы уплотняются (2), затем выстраиваются (3). Потом делятся центромеры (1) и хромосомы идут к полюсам (6). В конце появляется ядро (5) и делится цитоплазма (4).</p></details>
-</article>
-<article class="card task" id="t186" data-id="186">
-  <div class="task-head">
-    <span class="badge">186</span>
-    <label class="chk"><input type="checkbox" data-id="186"> Списала</label>
-  </div>
-  <p class="q">Последовательность в интерфазе и митозе: 1) спирализация  2) расхождение сестринских хроматид  3) две идентичные дочерние клетки  4) удвоение ДНК  5) хромосомы на экваторе</p>
-  
-  <div class="answer"><span>Ответ</span><b>41523</b></div>
-  
-  <details class="why"><summary>Почему так?</summary><p>Сначала копируется ДНК (4). Затем уплотнение (1), экватор (5), расхождение хроматид (2) и две одинаковые клетки (3).</p></details>
-</article>
-<article class="card task" id="t187" data-id="187">
-  <div class="task-head">
-    <span class="badge">187</span>
-    <label class="chk"><input type="checkbox" data-id="187"> Списала</label>
-  </div>
-  <p class="q">Последовательность в мейозе: 1) ядра n2c  2) биваленты  3) ядра nc  4) расхождение гомологичных двухроматидных хромосом  5) расхождение сестринских хроматид  6) спирализация</p>
-  
-  <div class="answer"><span>Ответ</span><b>624153</b></div>
-  
-  <details class="why"><summary>Почему так?</summary><p>Сначала уплотнение (6) и биваленты (2). Гомологи расходятся (4) — получаются ядра n2c (1). Потом расходятся хроматиды (5) — ядра nc (3).</p></details>
-</article>
-<article class="card task" id="t188" data-id="188">
-  <div class="task-head">
-    <span class="badge">188</span>
-    <label class="chk"><input type="checkbox" data-id="188"> Списала</label>
-  </div>
-  <p class="q">Последовательность в интерфазе и мейозе: 1) сближение гомологов  2) удвоение ДНК  3) биваленты на экваторе  4) обмен участками  5) деконденсация  6) расхождение однохроматидных хромосом</p>
-  
-  <div class="answer"><span>Ответ</span><b>214365</b></div>
-  
-  <details class="why"><summary>Почему так?</summary><p>Сначала копируется ДНК (2), затем гомологи сближаются (1) и обмениваются участками (4). Потом биваленты на экваторе (3), в мейозе II расходятся однохроматидные хромосомы (6), в конце они раскручиваются (5).</p></details>
-</article>
-<article class="card task" id="t189" data-id="189">
-  <div class="task-head">
-    <span class="badge">189</span>
-    <label class="chk"><input type="checkbox" data-id="189"> Списала</label>
-  </div>
-  <p class="q">Последовательность в мейозе I: 1) конъюгация  2) кроссинговер  3) ядерные оболочки  4) биваленты на экваторе  5) расхождение гомологичных двухроматидных хромосом к полюсам</p>
-  
-  <div class="answer"><span>Ответ</span><b>12453</b></div>
-  
-  <details class="why"><summary>Почему так?</summary><p>Гомологи соединяются (1), обмениваются участками (2), встают на экватор (4), расходятся к полюсам (5), затем появляются ядра (3).</p></details>
-</article>
-<article class="card task" id="t190" data-id="190">
-  <div class="task-head">
-    <span class="badge">190</span>
-    <label class="chk"><input type="checkbox" data-id="190"> Списала</label>
-  </div>
-  <p class="q">Последовательность в митозе: 1) компактизация хромосом  2) завершение деления цитоплазмы  3) ядерная оболочка  4) хромосомы по экватору  5) движение к полюсам  6) прикрепление нитей веретена к хромосомам</p>
-  
-  <div class="answer"><span>Ответ</span><b>164532</b></div>
-  
-  <details class="why"><summary>Почему так?</summary><p>Сначала хромосомы уплотняются (1), к ним крепится веретено (6), они встают на экватор (4). Затем идут к полюсам (5), появляется ядро (3), делится цитоплазма (2).</p></details>
-</article>
-<article class="card task" id="t191" data-id="191">
-  <div class="task-head">
-    <span class="badge">191</span>
-    <label class="chk"><input type="checkbox" data-id="191"> Списала</label>
-  </div>
-  <p class="q">Последовательность в мейозе I: 1) цитокинез  2) кроссинговер  3) конъюгация  4) биваленты по экватору  5) ядерные оболочки  6) расхождение гомологов к полюсам</p>
-  
-  <div class="answer"><span>Ответ</span><b>324651</b></div>
-  
-  <details class="why"><summary>Почему так?</summary><p>Конъюгация (3) → кроссинговер (2) → экватор (4) → гомологи к полюсам (6) → ядра (5) → деление цитоплазмы (1).</p></details>
-</article>
-<article class="card task" id="t192" data-id="192">
-  <div class="task-head">
-    <span class="badge">192</span>
-    <label class="chk"><input type="checkbox" data-id="192"> Списала</label>
-  </div>
-  <p class="q">Последовательность в мейозе: 1) кроссинговер  2) четыре гаплоидные клетки  3) деление центромер и расхождение сестринских хроматид  4) расхождение двухроматидных гомологов к полюсам  5) сближение гомологов</p>
-  
-  <div class="answer"><span>Ответ</span><b>51432</b></div>
-  
-  <details class="why"><summary>Почему так?</summary><p>Гомологи сближаются (5) и обмениваются участками (1). В мейозе I они расходятся (4), в мейозе II расходятся хроматиды (3), в конце — четыре гаплоидные клетки (2).</p></details>
-</article>
-<article class="card task" id="t193" data-id="193">
-  <div class="task-head">
-    <span class="badge">193</span>
-    <label class="chk"><input type="checkbox" data-id="193"> Списала</label>
-  </div>
-  <p class="q">Последовательность в интерфазе и митозе: 1) деспирализация  2) хромосомы на экваторе  3) расхождение хроматид  4) удвоение ДНК  5) синтез белков веретена  6) завершение деления цитоплазмы</p>
-  
-  <div class="answer"><span>Ответ</span><b>452316</b></div>
-  
-  <details class="why"><summary>Почему так?</summary><p>Сначала копируется ДНК (4), затем синтезируются белки веретена (5). Дальше экватор (2), расхождение хроматид (3), раскручивание (1) и деление цитоплазмы (6).</p></details>
-</article>
-<article class="card task" id="t194" data-id="194">
-  <div class="task-head">
-    <span class="badge">194</span>
-    <label class="chk"><input type="checkbox" data-id="194"> Списала</label>
-  </div>
-  <p class="q">1) Каким номером обозначена стадия, из которой клетка может сразу перейти в апоптоз? 2) Соответствие процессов и стадий 1, 2, 3: А) удвоение ДНК  Б) образование ядерной оболочки  В) деспирализация хромосом  Г) рост клетки  Д) удвоение центриолей  Е) активный метаболизм растущей клетки</p>
-  <img class="zoom" src="img/194.jpg" alt="Схема к заданию 194">
-  <div class="answer"><span>Ответ 1</span><b>2</b></div><div class="answer"><span>Ответ 2</span></div><table class="map"><thead><tr><th>А</th><th>Б</th><th>В</th><th>Г</th><th>Д</th><th>Е</th></tr></thead><tbody><tr><td>3</td><td>1</td><td>1</td><td>2</td><td>3</td><td>2</td></tr></tbody></table>
-  
-  <details class="why"><summary>Почему так?</summary><p>По кругу после митоза: 1 — телофаза, 2 — G1, 3 — S, 4 — G2. Из G1 (цифра 2) клетка может уйти в апоптоз. Удвоение ДНК и центриолей — S (3), ядро и раскручивание хромосом — телофаза (1), рост и обмен веществ — G1 (2).</p></details>
-</article>
-<article class="card task" id="t195" data-id="195">
-  <div class="task-head">
-    <span class="badge">195</span>
-    <label class="chk"><input type="checkbox" data-id="195"> Списала</label>
-  </div>
-  <p class="q">1) Каким номером обозначен синтетический период интерфазы? 2) Соответствие со стадиями 1, 2, 3: А) сокращение нитей веретена  Б) образование двухроматидных хромосом  В) активный рост клетки  Г) выстраивание хромосом по экватору  Д) увеличение и восстановление плоидности  Е) удвоение клеточных центров</p>
-  <img class="zoom" src="img/195.jpg" alt="Схема к заданию 195">
-  <div class="answer"><span>Ответ 1</span><b>3</b></div><div class="answer"><span>Ответ 2</span></div><table class="map"><thead><tr><th>А</th><th>Б</th><th>В</th><th>Г</th><th>Д</th><th>Е</th></tr></thead><tbody><tr><td>1</td><td>3</td><td>2</td><td>1</td><td>1</td><td>3</td></tr></tbody></table>
-  
-  <details class="why"><summary>Почему так?</summary><p>Закрашенный сектор 1 — митоз, 2 — G1, 3 — S. Синтетический период — это S, цифра 3. Сокращение нитей и экватор — митоз (1), двухроматидные хромосомы и удвоение центров — S (3), рост — G1 (2), «увеличение и восстановление плоидности» тоже относят к митозу (1).</p></details>
-</article>
-<article class="card task" id="t196" data-id="196">
-  <div class="task-head">
-    <span class="badge">196</span>
-    <label class="chk"><input type="checkbox" data-id="196"> Списала</label>
-  </div>
-  <p class="q">1) Каким номером обозначена стадия, где биваленты образуют пластину в центре клетки? 2) Соответствие со способами 1 и 2: А) половые клетки у животных  Б) рост организмов  В) образуются клоны  Г) споры растений  Д) комбинативная изменчивость  Е) два деления</p>
-  <img class="zoom" src="img/196.jpg" alt="Схема к заданию 196">
-  <div class="answer"><span>Ответ 1</span><b>8</b></div><div class="answer"><span>Ответ 2</span></div><table class="map"><thead><tr><th>А</th><th>Б</th><th>В</th><th>Г</th><th>Д</th><th>Е</th></tr></thead><tbody><tr><td>2</td><td>1</td><td>1</td><td>2</td><td>2</td><td>2</td></tr></tbody></table>
-  
-  <details class="why"><summary>Почему так?</summary><p>Слева (1) — митоз, справа (2) — мейоз. Биваленты встают в пластину в метафазе I — это цифра 8. Половые клетки, споры, комбинативная изменчивость и два деления — мейоз (2). Рост и клоны — митоз (1).</p></details>
-</article>
-<article class="card task" id="t197" data-id="197">
-  <div class="task-head">
-    <span class="badge">197</span>
-    <label class="chk"><input type="checkbox" data-id="197"> Списала</label>
-  </div>
-  <p class="q">1) Каким номером обозначена стадия, где дочерние клетки имеют набор 2n2c? 2) Соответствие со способами 1 и 2: А) набор дочерних клеток как у матери  Б) расхождение гомологичных несестринских хромосом  В) возможно деление гаплоидных клеток  Г) конъюгация  Д) одна репликация ДНК и одно деление  Е) обмен генами между гомологами</p>
-  <img class="zoom" src="img/197.jpg" alt="Схема к заданию 197">
-  <div class="answer"><span>Ответ 1</span><b>6</b></div><div class="answer"><span>Ответ 2</span></div><table class="map"><thead><tr><th>А</th><th>Б</th><th>В</th><th>Г</th><th>Д</th><th>Е</th></tr></thead><tbody><tr><td>1</td><td>2</td><td>2</td><td>2</td><td>1</td><td>2</td></tr></tbody></table>
-  
-  <details class="why"><summary>Почему так?</summary><p>Клетки с набором 2n2c получаются после митоза — цифра 6. Одинаковый набор и одно деление после одной репликации — митоз (1). Расхождение гомологов, деление гаплоидных клеток, конъюгация и обмен генами — мейоз (2).</p></details>
-</article>
-<article class="card task" id="t198" data-id="198">
-  <div class="task-head">
-    <span class="badge">198</span>
-    <label class="chk"><input type="checkbox" data-id="198"> Списала</label>
-  </div>
-  <p class="q">1) Каким номером обозначена фаза митоза, где митохондрии распределяются между дочерними клетками? 2) Соответствие со фазами 1, 2, 3: А) компактизация хромосом  Б) метафазная пластинка  В) исчезновение ядрышка  Г) движение хромосом к экватору  Д) начало формирования веретена  Е) исчезновение ядерной оболочки</p>
-  <img class="zoom" src="img/198.jpg" alt="Схема к заданию 198">
-  <div class="answer"><span>Ответ 1</span><b>6</b></div><div class="answer"><span>Ответ 2</span></div><table class="map"><thead><tr><th>А</th><th>Б</th><th>В</th><th>Г</th><th>Д</th><th>Е</th></tr></thead><tbody><tr><td>1</td><td>3</td><td>1</td><td>2</td><td>1</td><td>1</td></tr></tbody></table>
-  
-  <details class="why"><summary>Почему так?</summary><p>Рисунок 6 — телофаза с перетяжкой: тут цитоплазма и митохондрии делятся. 1 — профаза, 2 — движение к экватору, 3 — метафаза. Компактизация, исчезновение ядрышка и оболочки, начало веретена — профаза (1). Пластинка — 3, движение к экватору — 2.</p></details>
-</article>
-<article class="card task" id="t199" data-id="199">
-  <div class="task-head">
-    <span class="badge">199</span>
-    <label class="chk"><input type="checkbox" data-id="199"> Списала</label>
-  </div>
-  <p class="q">1) Каким номером обозначена фаза, в которой идёт конъюгация? 2) Соответствие со фазами 1, 2, 3: А) движение хромосом к полюсам  Б) неконъюгирующие двухроматидные хромосомы в одной плоскости  В) набор 1n2c  Г) укорачивание нитей веретена  Д) биваленты по экватору  Е) нити от обоих полюсов крепятся к центромере</p>
-  <img class="zoom" src="img/199.jpg" alt="Схема к заданию 199">
-  <div class="answer"><span>Ответ 1</span><b>4</b></div><div class="answer"><span>Ответ 2</span></div><table class="map"><thead><tr><th>А</th><th>Б</th><th>В</th><th>Г</th><th>Д</th><th>Е</th></tr></thead><tbody><tr><td>2</td><td>3</td><td>3</td><td>2</td><td>1</td><td>3</td></tr></tbody></table>
-  
-  <details class="why"><summary>Почему так?</summary><p>Это мейоз. Конъюгация — профаза I, цифра 4. 1 — метафаза I, 2 — анафаза I, 3 — метафаза II. Движение к полюсам и укорачивание нитей — 2. Одиночные двухроматидные хромосомы, набор 1n2c и нити с двух сторон — метафаза II (3). Биваленты на экваторе — 1.</p></details>
-</article>
-<article class="card task" id="t200" data-id="200">
-  <div class="task-head">
-    <span class="badge">200</span>
-    <label class="chk"><input type="checkbox" data-id="200"> Списала</label>
-  </div>
-  <p class="q">1) Каким номером обозначена стадия митоза, где идёт спирализация хромосом? 2) Соответствие со стадиями 1, 2, 3: А) деконденсация  Б) ядерные мембраны  В) расхождение дочерних хромосом  Г) метафазная пластинка  Д) исчезновение нитей веретена  Е) набор 2n4c</p>
-  <img class="zoom" src="img/200.jpg" alt="Схема к заданию 200">
-  <div class="answer"><span>Ответ 1</span><b>5</b></div><div class="answer"><span>Ответ 2</span></div><table class="map"><thead><tr><th>А</th><th>Б</th><th>В</th><th>Г</th><th>Д</th><th>Е</th></tr></thead><tbody><tr><td>3</td><td>3</td><td>2</td><td>1</td><td>3</td><td>1</td></tr></tbody></table>
-  
-  <details class="why"><summary>Почему так?</summary><p>Спирализация — профаза, цифра 5. 1 — метафаза, 2 — анафаза, 3 — телофаза. Раскручивание, ядерные мембраны и исчезновение веретена — 3. Расхождение хромосом — 2. Пластинка и набор 2n4c — 1.</p></details>
-</article>
-<article class="card task" id="t201" data-id="201">
-  <div class="task-head">
-    <span class="badge">201</span>
-    <label class="chk"><input type="checkbox" data-id="201"> Списала</label>
-  </div>
-  <p class="q">1) Каким номером обозначена стадия деления с набором 2n2c? 2) Соответствие со стадиями 1 и 2: А) уменьшение числа хромосом вдвое  Б) конъюгация  В) четыре клетки с гаплоидными ядрами  Г) расхождение однохроматидных хромосом  Д) расхождение гомологичных двухроматидных хромосом  Е) кроссинговер</p>
-  <img class="zoom" src="img/201.jpg" alt="Схема к заданию 201">
-  <div class="answer"><span>Ответ 2 (таблица)</span><b>112211</b></div><table class="map"><thead><tr><th>А</th><th>Б</th><th>В</th><th>Г</th><th>Д</th><th>Е</th></tr></thead><tbody><tr><td>1</td><td>1</td><td>2</td><td>2</td><td>1</td><td>1</td></tr></tbody></table>
-  <div class="banner">Уточни у учителя. Набор 2n2c на схеме есть только у исходной клетки до репликации, но у неё нет номера. Если имелось в виду n2c — это 6, если 2n4c — 3 или 4.</div>
-  <details class="why"><summary>Почему так?</summary><p>Скобка 1 — мейоз I, скобка 2 — мейоз II. Для таблицы: редукция, конъюгация, расхождение гомологов и кроссинговер — мейоз I (1); четыре гаплоидные клетки и расхождение однохроматидных хромосом — мейоз II (2).</p></details>
-</article>
-<article class="card task" id="t202" data-id="202">
-  <div class="task-head">
-    <span class="badge">202</span>
-    <label class="chk"><input type="checkbox" data-id="202"> Списала</label>
-  </div>
-  <p class="q">1) Каким номером обозначено деление, в котором уменьшается число хромосом? 2) Соответствие со стадиями 1, 2, 3: А) движение хромосом к полюсам  Б) метафазная пластинка  В) деспирализация  Г) четыре ядра  Д) биваленты на экваторе  Е) деление цитоплазмы</p>
-  <img class="zoom" src="img/202.jpg" alt="Схема к заданию 202">
-  <div class="answer"><span>Ответ 1</span><b>7</b></div><div class="answer"><span>Ответ 2</span></div><table class="map"><thead><tr><th>А</th><th>Б</th><th>В</th><th>Г</th><th>Д</th><th>Е</th></tr></thead><tbody><tr><td>2</td><td>1</td><td>3</td><td>3</td><td>1</td><td>2</td></tr></tbody></table>
-  
-  <details class="why"><summary>Почему так?</summary><p>Редукция числа хромосом — мейоз I, скобка 7. 1 — метафаза I, 2 — анафаза и цитокинез I, 3 — четыре клетки. Движение к полюсам и деление цитоплазмы — 2. Пластинка и биваленты — 1. Раскручивание и четыре ядра — 3.</p></details>
-</article>
-<article class="card task" id="t203" data-id="203">
-  <div class="task-head">
-    <span class="badge">203</span>
-    <label class="chk"><input type="checkbox" data-id="203"> Списала</label>
-  </div>
-  <p class="q">1) Каким номером обозначен тип деления, которым образуются соматические клетки? 2) Соответствие со фазами 1, 2, 3: А) разрушение ядрышка и ядерной оболочки  Б) деконденсация  В) расхождение центриолей к полюсам  Г) спирализация  Д) расхождение гомологичных хромосом  Е) начало формирования веретена</p>
-  <img class="zoom" src="img/203.jpg" alt="Схема к заданию 203">
-  <div class="answer"><span>Ответ 1</span><b>5</b></div><div class="answer"><span>Ответ 2</span></div><table class="map"><thead><tr><th>А</th><th>Б</th><th>В</th><th>Г</th><th>Д</th><th>Е</th></tr></thead><tbody><tr><td>1</td><td>3</td><td>1</td><td>1</td><td>?</td><td>1</td></tr></tbody></table>
-  <div class="banner">Уточни у учителя. Пункт Д (расхождение гомологов) на схеме — цифра 9, её нет среди вариантов 1, 2 и 3. В пункт Д не ставь 2: там расходятся сестринские хроматиды митоза.</div>
-  <details class="why"><summary>Почему так?</summary><p>Соматические клетки даёт митоз — скобка 5. 1 — профаза митоза, 2 — анафаза митоза, 3 — четыре клетки мейоза. Распад ядра, расхождение центриолей, спирализация и начало веретена — 1. Раскручивание среди 1–3 — рисунок 3.</p></details>
-</article>
-<article class="card task" id="t204" data-id="204">
-  <div class="task-head">
-    <span class="badge">204</span>
-    <label class="chk"><input type="checkbox" data-id="204"> Списала</label>
-  </div>
-  <p class="q">1) Под каким номером телофаза 2? 2) Соответствие со стадиями 1, 2, 3: А) биваленты на экваторе  Б) хроматиды расходятся  В) гомологичные хромосомы на экваторе  Г) нити веретена крепятся к центромерам с двух сторон  Д) редукционное деление  Е) гаплоидный набор хромосом</p>
-  <img class="zoom" src="img/204.jpg" alt="Схема к заданию 204">
-  <div class="answer"><span>Ответ 1</span><b>4</b></div><div class="answer"><span>Ответ 2</span></div><table class="map"><thead><tr><th>А</th><th>Б</th><th>В</th><th>Г</th><th>Д</th><th>Е</th></tr></thead><tbody><tr><td>2</td><td>3</td><td>2</td><td>1</td><td>2</td><td>1</td></tr></tbody></table>
-  
-  <details class="why"><summary>Почему так?</summary><p>Телофаза II — цифра 4. 1 — метафаза II, 2 — метафаза I, 3 — анафаза II. Биваленты, гомологи на экваторе и редукционное деление — 2. Хроматиды расходятся — 3. Нити с двух сторон и гаплоидный набор — 1.</p></details>
-</article>
-<article class="card task" id="t205" data-id="205">
-  <div class="task-head">
-    <span class="badge">205</span>
-    <label class="chk"><input type="checkbox" data-id="205"> Списала</label>
-  </div>
-  <p class="q">1) Какой цифрой обозначено выстраивание тетрад по экватору? 2) Соответствие со стадиями 1, 2, 3: А) расхождение сестринских хроматид  Б) разделение бивалентов  В) конъюгация и кроссинговер  Г) изменение числа хромосом  Д) расхождение центриолей  Е) расхождение гомологичных двухроматидных хромосом</p>
-  <img class="zoom" src="img/205.jpg" alt="Схема к заданию 205">
-  <div class="answer"><span>Ответ 1</span><b>8</b></div><div class="answer"><span>Ответ 2</span></div><table class="map"><thead><tr><th>А</th><th>Б</th><th>В</th><th>Г</th><th>Д</th><th>Е</th></tr></thead><tbody><tr><td>2</td><td>3</td><td>1</td><td>3</td><td>1</td><td>3</td></tr></tbody></table>
-  
-  <details class="why"><summary>Почему так?</summary><p>Тетрады на экваторе — метафаза I, цифра 8. 1 — профаза I, 2 — анафаза II, 3 — анафаза I. Сестринские хроматиды — 2. Разделение бивалентов, изменение числа хромосом и расхождение гомологов — 3. Конъюгация, кроссинговер и расхождение центриолей — 1.</p></details>
-</article>
-</section>
-
-<section class="panel" id="panel-pictures" data-panel="pictures">
-  <h2>Картинки</h2>
-  <p class="lead">Условия и решения задач с рисунков. Исходные фото недоступны: схемы деления перерисованы, для сперматогенеза и овогенеза — таблицы.</p>
-
-  <article class="card task" data-id="3794">
-    <div class="task-head">
-      <span class="badge">3794</span>
-      <label class="chk"><input type="checkbox" data-id="3794"> Списала</label>
-    </div>
-    <p class="q">В соматических клетках дрозофилы число хромосом равно 8. Какой набор хромосом и молекул ДНК в профазе мейоза I и в конце телофазы мейоза I? Ответ поясните.</p>
-    <div class="answer"><span>Профаза I</span><b>2n4c · 8 хромосом · 16 ДНК</b></div>
-    <div class="answer"><span>Конец телофазы I</span><b>n2c · 4 хромосомы · 8 ДНК</b></div>
-    <details class="why"><summary>Почему так?</summary>
-      <p>2n = 8, значит n = 4. К профазе I ДНК уже удвоилась в S-периоде, хромосомы из двух хроматид. В анафазе I разошлись гомологи, но каждая хромосома всё ещё двойная — поэтому в конце телофазы I набор n2c.</p>
-    </details>
-    <p class="lead" style="margin-top:10px">Переключи фазу и смотри счёт. Интерфаза здесь — клетка до копирования ДНК.</p>
+  <article class="card" id="z3794">
+    <h3>Задача 3794</h3>
+    <p>В соматических клетках дрозофилы число хромосом равно 8. Какой набор хромосом и молекул ДНК в профазе мейоза I и в конце телофазы мейоза I? Ответ поясните.</p>
+    <p><b>Ответ.</b> Исходный набор 2n = 8, значит n = 4. В профазе I — <b>2n4c: 8 хромосом и 16 молекул ДНК</b>, потому что ДНК уже удвоилась в S-периоде, хромосомы двухроматидные. В конце телофазы I — <b>n2c: 4 хромосомы и 8 молекул ДНК</b>, потому что в анафазе I разошлись гомологи, а хромосомы остались двухроматидными.</p>
+    <p>Переключи фазу — справа меняется счёт. «Интерфаза» здесь — исходная клетка до репликации.</p>
     <div class="row" id="ph3794"></div>
     <div class="counts" id="c3794"></div>
-    <p id="t3794" class="lead"></p>
+    <p id="t3794" class="muted"></p>
   </article>
 
-  <article class="card task" data-id="3822">
-    <div class="task-head">
-      <span class="badge">3822</span>
-      <label class="chk"><input type="checkbox" data-id="3822"> Списала</label>
-    </div>
-    <p class="q">В соматических клетках животного число хромосом равно 20. Какой набор хромосом и молекул ДНК в телофазе мейоза I и в телофазе мейоза II? Ответ поясните.</p>
-    <div class="answer"><span>Телофаза I</span><b>n2c · 10 хромосом · 20 ДНК</b></div>
-    <div class="answer"><span>Телофаза II</span><b>nc · 10 хромосом · 10 ДНК</b></div>
-    <details class="why"><summary>Почему так?</summary>
-      <p>2n = 20, значит n = 10. После мейоза I гомологи уже разошлись, но хромосомы ещё двойные. В анафазе II расходятся сестринские хроматиды, поэтому в телофазе II молекул ДНК уже 10.</p>
-    </details>
+  <article class="card" id="z3822">
+    <h3>Задача 3822</h3>
+    <p>В соматических клетках животного организма число хромосом равно 20. Какой набор хромосом и молекул ДНК в телофазе мейоза I и в телофазе мейоза II? Ответ поясните.</p>
+    <p><b>Ответ.</b> Исходный набор 2n = 20, значит n = 10. В телофазе I — <b>n2c: 10 хромосом и 20 молекул ДНК</b>. В телофазе II — <b>nc: 10 хромосом и 10 молекул ДНК</b>, потому что в анафазе II разошлись сестринские хроматиды.</p>
     <div class="row" id="ph3822"></div>
     <div class="counts" id="c3822"></div>
-    <p id="t3822" class="lead"></p>
+    <p id="t3822" class="muted"></p>
   </article>
 
   <article class="card" id="divschemes">
-    <h2 style="margin-top:0">Схемы деления</h2>
-    <p class="q">Определи тип деления, фазу и набор ДНК исходно диплоидной клетки. Угадай фазу по рисункам, затем проверь себя.</p>
-    <div class="fig"><p class="cap">Рисунок 1. Четыре хромосомы в один ряд</p><svg viewBox="0 0 280 200" aria-label="Четыре хромосомы в ряд">
-  <ellipse cx="140" cy="100" rx="126" ry="86" fill="#f8fbfa" stroke="#9bb8b2" stroke-width="2"/>
-  <line x1="28" y1="100" x2="252" y2="100" stroke="#c5d5d1" stroke-dasharray="4 4"/>
-
-  <circle cx="23" cy="100" r="3.2" fill="#0f766e"/>
-  <circle cx="33" cy="100" r="3.2" fill="#0f766e"/>
-  <g stroke="#9cccc4" stroke-width="1" stroke-linecap="round">
-    <line x1="28" y1="88" x2="28" y2="112"/>
-    <line x1="17" y1="94" x2="39" y2="106"/>
-    <line x1="17" y1="106" x2="39" y2="94"/>
-  </g>
-  <circle cx="247" cy="100" r="3.2" fill="#0f766e"/>
-  <circle cx="257" cy="100" r="3.2" fill="#0f766e"/>
-  <g stroke="#9cccc4" stroke-width="1" stroke-linecap="round">
-    <line x1="252" y1="88" x2="252" y2="112"/>
-    <line x1="241" y1="94" x2="263" y2="106"/>
-    <line x1="241" y1="106" x2="263" y2="94"/>
-  </g><line x1="28" y1="100" x2="76" y2="100" stroke="#b7d0cb" stroke-width="1.2"/>
-<line x1="252" y1="100" x2="76" y2="100" stroke="#b7d0cb" stroke-width="1.2"/>
-<line x1="28" y1="100" x2="116" y2="100" stroke="#b7d0cb" stroke-width="1.2"/>
-<line x1="252" y1="100" x2="116" y2="100" stroke="#b7d0cb" stroke-width="1.2"/>
-<line x1="28" y1="100" x2="164" y2="100" stroke="#b7d0cb" stroke-width="1.2"/>
-<line x1="252" y1="100" x2="164" y2="100" stroke="#b7d0cb" stroke-width="1.2"/>
-<line x1="28" y1="100" x2="204" y2="100" stroke="#b7d0cb" stroke-width="1.2"/>
-<line x1="252" y1="100" x2="204" y2="100" stroke="#b7d0cb" stroke-width="1.2"/><g transform="translate(76,100)" stroke="#1b1b1b" stroke-width="3.2" stroke-linecap="round">
-    <line x1="-9" y1="-15" x2="9" y2="15"/>
-    <line x1="9" y1="-15" x2="-9" y2="15"/>
-    <circle cx="0" cy="0" r="3" fill="#1b1b1b" stroke="none"/>
-  </g><g transform="translate(116,100)" stroke="#1b1b1b" stroke-width="3.2" stroke-linecap="round">
-    <line x1="-9" y1="-15" x2="9" y2="15"/>
-    <line x1="9" y1="-15" x2="-9" y2="15"/>
-    <circle cx="0" cy="0" r="3" fill="#1b1b1b" stroke="none"/>
-  </g><g transform="translate(164,100)" stroke="#7a8480" stroke-width="3.2" stroke-linecap="round">
-    <line x1="-9" y1="-15" x2="9" y2="15"/>
-    <line x1="9" y1="-15" x2="-9" y2="15"/>
-    <circle cx="0" cy="0" r="3" fill="#7a8480" stroke="none"/>
-  </g><g transform="translate(204,100)" stroke="#7a8480" stroke-width="3.2" stroke-linecap="round">
-    <line x1="-9" y1="-15" x2="9" y2="15"/>
-    <line x1="9" y1="-15" x2="-9" y2="15"/>
-    <circle cx="0" cy="0" r="3" fill="#7a8480" stroke="none"/>
-  </g></svg></div>
-    <div class="fig"><p class="cap">Рисунок 2. Два бивалента</p><svg viewBox="0 0 280 200" aria-label="Два бивалента">
-  <ellipse cx="140" cy="100" rx="126" ry="86" fill="#f8fbfa" stroke="#9bb8b2" stroke-width="2"/>
-  <line x1="28" y1="100" x2="252" y2="100" stroke="#c5d5d1" stroke-dasharray="4 4"/>
-
-  <circle cx="23" cy="100" r="3.2" fill="#0f766e"/>
-  <circle cx="33" cy="100" r="3.2" fill="#0f766e"/>
-  <g stroke="#9cccc4" stroke-width="1" stroke-linecap="round">
-    <line x1="28" y1="88" x2="28" y2="112"/>
-    <line x1="17" y1="94" x2="39" y2="106"/>
-    <line x1="17" y1="106" x2="39" y2="94"/>
-  </g>
-  <circle cx="247" cy="100" r="3.2" fill="#0f766e"/>
-  <circle cx="257" cy="100" r="3.2" fill="#0f766e"/>
-  <g stroke="#9cccc4" stroke-width="1" stroke-linecap="round">
-    <line x1="252" y1="88" x2="252" y2="112"/>
-    <line x1="241" y1="94" x2="263" y2="106"/>
-    <line x1="241" y1="106" x2="263" y2="94"/>
-  </g><line x1="28" y1="100" x2="100" y2="88" stroke="#b7d0cb" stroke-width="1.2"/>
-<line x1="252" y1="100" x2="100" y2="88" stroke="#b7d0cb" stroke-width="1.2"/>
-<line x1="28" y1="100" x2="100" y2="112" stroke="#b7d0cb" stroke-width="1.2"/>
-<line x1="252" y1="100" x2="100" y2="112" stroke="#b7d0cb" stroke-width="1.2"/>
-<line x1="28" y1="100" x2="180" y2="88" stroke="#b7d0cb" stroke-width="1.2"/>
-<line x1="252" y1="100" x2="180" y2="88" stroke="#b7d0cb" stroke-width="1.2"/>
-<line x1="28" y1="100" x2="180" y2="112" stroke="#b7d0cb" stroke-width="1.2"/>
-<line x1="252" y1="100" x2="180" y2="112" stroke="#b7d0cb" stroke-width="1.2"/><g transform="translate(100,86)" stroke="#1b1b1b" stroke-width="3.2" stroke-linecap="round">
-    <line x1="-9" y1="-15" x2="9" y2="15"/>
-    <line x1="9" y1="-15" x2="-9" y2="15"/>
-    <circle cx="0" cy="0" r="3" fill="#1b1b1b" stroke="none"/>
-  </g><g transform="translate(100,114)" stroke="#7a8480" stroke-width="3.2" stroke-linecap="round">
-    <line x1="-9" y1="-15" x2="9" y2="15"/>
-    <line x1="9" y1="-15" x2="-9" y2="15"/>
-    <circle cx="0" cy="0" r="3" fill="#7a8480" stroke="none"/>
-  </g><g transform="translate(180,86)" stroke="#1b1b1b" stroke-width="3.2" stroke-linecap="round">
-    <line x1="-9" y1="-15" x2="9" y2="15"/>
-    <line x1="9" y1="-15" x2="-9" y2="15"/>
-    <circle cx="0" cy="0" r="3" fill="#1b1b1b" stroke="none"/>
-  </g><g transform="translate(180,114)" stroke="#7a8480" stroke-width="3.2" stroke-linecap="round">
-    <line x1="-9" y1="-15" x2="9" y2="15"/>
-    <line x1="9" y1="-15" x2="-9" y2="15"/>
-    <circle cx="0" cy="0" r="3" fill="#7a8480" stroke="none"/>
-  </g></svg></div>
-    <div class="fig"><p class="cap">Рисунок 3. Две разные хромосомы в ряд</p><svg viewBox="0 0 280 200" aria-label="Две разные хромосомы в ряд">
-  <ellipse cx="140" cy="100" rx="126" ry="86" fill="#f8fbfa" stroke="#9bb8b2" stroke-width="2"/>
-  <line x1="28" y1="100" x2="252" y2="100" stroke="#c5d5d1" stroke-dasharray="4 4"/>
-
-  <circle cx="23" cy="100" r="3.2" fill="#0f766e"/>
-  <circle cx="33" cy="100" r="3.2" fill="#0f766e"/>
-  <g stroke="#9cccc4" stroke-width="1" stroke-linecap="round">
-    <line x1="28" y1="88" x2="28" y2="112"/>
-    <line x1="17" y1="94" x2="39" y2="106"/>
-    <line x1="17" y1="106" x2="39" y2="94"/>
-  </g>
-  <circle cx="247" cy="100" r="3.2" fill="#0f766e"/>
-  <circle cx="257" cy="100" r="3.2" fill="#0f766e"/>
-  <g stroke="#9cccc4" stroke-width="1" stroke-linecap="round">
-    <line x1="252" y1="88" x2="252" y2="112"/>
-    <line x1="241" y1="94" x2="263" y2="106"/>
-    <line x1="241" y1="106" x2="263" y2="94"/>
-  </g><line x1="28" y1="100" x2="108" y2="100" stroke="#b7d0cb" stroke-width="1.2"/>
-<line x1="252" y1="100" x2="108" y2="100" stroke="#b7d0cb" stroke-width="1.2"/>
-<line x1="28" y1="100" x2="172" y2="100" stroke="#b7d0cb" stroke-width="1.2"/>
-<line x1="252" y1="100" x2="172" y2="100" stroke="#b7d0cb" stroke-width="1.2"/><g transform="translate(108,100)" stroke="#1b1b1b" stroke-width="3.6799999999999997" stroke-linecap="round">
-    <line x1="-10.35" y1="-17.25" x2="10.35" y2="17.25"/>
-    <line x1="10.35" y1="-17.25" x2="-10.35" y2="17.25"/>
-    <circle cx="0" cy="0" r="3.4499999999999997" fill="#1b1b1b" stroke="none"/>
-  </g><g transform="translate(172,100)" stroke="#7a8480" stroke-width="2.4960000000000004" stroke-linecap="round">
-    <line x1="-7.0200000000000005" y1="-11.700000000000001" x2="7.0200000000000005" y2="11.700000000000001"/>
-    <line x1="7.0200000000000005" y1="-11.700000000000001" x2="-7.0200000000000005" y2="11.700000000000001"/>
-    <circle cx="0" cy="0" r="2.34" fill="#7a8480" stroke="none"/>
-  </g></svg></div>
-    <div class="fig"><p class="cap">Рисунок 4. Чёрная и белая одинакового размера в ряд</p><svg viewBox="0 0 280 200" aria-label="Чёрная и белая одинаковые в ряд">
-  <ellipse cx="140" cy="100" rx="126" ry="86" fill="#f8fbfa" stroke="#9bb8b2" stroke-width="2"/>
-  <line x1="28" y1="100" x2="252" y2="100" stroke="#c5d5d1" stroke-dasharray="4 4"/>
-
-  <circle cx="23" cy="100" r="3.2" fill="#0f766e"/>
-  <circle cx="33" cy="100" r="3.2" fill="#0f766e"/>
-  <g stroke="#9cccc4" stroke-width="1" stroke-linecap="round">
-    <line x1="28" y1="88" x2="28" y2="112"/>
-    <line x1="17" y1="94" x2="39" y2="106"/>
-    <line x1="17" y1="106" x2="39" y2="94"/>
-  </g>
-  <circle cx="247" cy="100" r="3.2" fill="#0f766e"/>
-  <circle cx="257" cy="100" r="3.2" fill="#0f766e"/>
-  <g stroke="#9cccc4" stroke-width="1" stroke-linecap="round">
-    <line x1="252" y1="88" x2="252" y2="112"/>
-    <line x1="241" y1="94" x2="263" y2="106"/>
-    <line x1="241" y1="106" x2="263" y2="94"/>
-  </g><line x1="28" y1="100" x2="110" y2="100" stroke="#b7d0cb" stroke-width="1.2"/>
-<line x1="252" y1="100" x2="110" y2="100" stroke="#b7d0cb" stroke-width="1.2"/>
-<line x1="28" y1="100" x2="170" y2="100" stroke="#b7d0cb" stroke-width="1.2"/>
-<line x1="252" y1="100" x2="170" y2="100" stroke="#b7d0cb" stroke-width="1.2"/><g transform="translate(110,100)" stroke="#1b1b1b" stroke-width="3.2" stroke-linecap="round">
-    <line x1="-9" y1="-15" x2="9" y2="15"/>
-    <line x1="9" y1="-15" x2="-9" y2="15"/>
-    <circle cx="0" cy="0" r="3" fill="#1b1b1b" stroke="none"/>
-  </g><g transform="translate(170,100)" stroke="#7a8480" stroke-width="3.2" stroke-linecap="round">
-    <line x1="-9" y1="-15" x2="9" y2="15"/>
-    <line x1="9" y1="-15" x2="-9" y2="15"/>
-    <circle cx="0" cy="0" r="3" fill="#7a8480" stroke="none"/>
-  </g></svg></div>
-    <label class="field" for="g1">Рисунок 1</label><select id="g1"></select>
-    <label class="field" for="g2">Рисунок 2</label><select id="g2"></select>
-    <label class="field" for="g3">Рисунок 3</label><select id="g3"></select>
-    <label class="field" for="g4">Рисунок 4</label><select id="g4"></select>
-    <p><button type="button" class="btn" id="chkFig" style="margin-top:10px">Проверить · узнать балл</button></p>
-    <p class="score" id="figResult"></p>
-    <details class="why"><summary>Показать разбор</summary>
-      <p>Смотри, как хромосомы стоят на экваторе: в один ряд без пар — метафаза митоза или мейоза II. Парами друг над другом (биваленты) — метафаза I.</p>
-      <ol>
-        <li><b>Метафаза митоза, 2n4c.</b> Четыре двойные хромосомы в один ряд. Две тёмные и две светлые — две пары гомологов, но бивалентов нет. 4 хромосомы, 8 молекул ДНК.</li>
-        <li><b>Метафаза I мейоза, 2n4c.</b> Тёмная над светлой — это биваленты. 4 хромосомы, 8 молекул ДНК.</li>
-        <li><b>Метафаза II мейоза, n2c.</b> Две хромосомы разного размера в один ряд, пары гомологов уже нет. 2 хромосомы, 4 молекулы ДНК.</li>
-        <li><b>Скорее метафаза митоза клетки 2n = 2, набор 2n4c.</b> Тёмная и светлая одинакового размера стоят в ряд, а не друг над другом, значит это не бивалент. Похожи на пару гомологов, поэтому вероятнее митоз, а не мейоз II. 2 хромосомы, 4 молекулы ДНК. Этот ответ — наиболее вероятный.</li>
-      </ol>
-    </details>
+    <h3>Схемы деления: угадай фазу</h3>
+    <p>Определите тип деления, фазу, набор хромосом и количество молекул ДНК исходно диплоидной клетки. Рисунки слева направо перерисованы по описанию (не фото).</p>
+    <div class="svgs">
+      <div class="fig"><p><b>Рисунок 1.</b> 4 хромосомы в один ряд</p>
+        <svg viewBox="0 0 220 140" aria-label="Четыре хромосомы в ряд на экваторе">
+          <line x1="110" y1="10" x2="110" y2="130" stroke="#bbb" stroke-dasharray="3 3"/>
+          <line x1="30" y1="20" x2="190" y2="120" stroke="#9aa" />
+          <line x1="30" y1="120" x2="190" y2="20" stroke="#9aa" />
+          <g fill="#222" stroke="#222" stroke-width="2">
+            <path d="M55 55 l10 25 M65 55 l-10 25" /><circle cx="60" cy="68" r="3"/>
+            <path d="M90 55 l10 25 M100 55 l-10 25" fill="none"/><circle cx="95" cy="68" r="3"/>
+          </g>
+          <g fill="none" stroke="#888" stroke-width="2">
+            <path d="M125 55 l10 25 M135 55 l-10 25"/><circle cx="130" cy="68" r="3" fill="#888"/>
+            <path d="M160 55 l10 25 M170 55 l-10 25"/><circle cx="165" cy="68" r="3" fill="#888"/>
+          </g>
+        </svg>
+      </div>
+      <div class="fig"><p><b>Рисунок 2.</b> Два бивалента</p>
+        <svg viewBox="0 0 220 140" aria-label="Два бивалента на экваторе">
+          <line x1="110" y1="10" x2="110" y2="130" stroke="#bbb" stroke-dasharray="3 3"/>
+          <line x1="30" y1="20" x2="190" y2="120" stroke="#9aa" />
+          <line x1="30" y1="120" x2="190" y2="20" stroke="#9aa" />
+          <g stroke-width="2">
+            <path d="M70 48 l14 20 M84 48 l-14 20" stroke="#222" fill="none"/>
+            <path d="M70 68 l14 20 M84 68 l-14 20" stroke="#888" fill="none"/>
+            <circle cx="77" cy="58" r="3" fill="#222"/><circle cx="77" cy="78" r="3" fill="#888"/>
+            <path d="M136 48 l14 20 M150 48 l-14 20" stroke="#222" fill="none"/>
+            <path d="M136 68 l14 20 M150 68 l-14 20" stroke="#888" fill="none"/>
+            <circle cx="143" cy="58" r="3" fill="#222"/><circle cx="143" cy="78" r="3" fill="#888"/>
+          </g>
+        </svg>
+      </div>
+      <div class="fig"><p><b>Рисунок 3.</b> 2 разные хромосомы в ряд</p>
+        <svg viewBox="0 0 220 140" aria-label="Две хромосомы разного размера в ряд">
+          <line x1="110" y1="10" x2="110" y2="130" stroke="#bbb" stroke-dasharray="3 3"/>
+          <line x1="30" y1="20" x2="190" y2="120" stroke="#9aa" />
+          <line x1="30" y1="120" x2="190" y2="20" stroke="#9aa" />
+          <path d="M70 50 l16 30 M86 50 l-16 30" stroke="#222" stroke-width="2" fill="none"/>
+          <circle cx="78" cy="65" r="3" fill="#222"/>
+          <path d="M130 58 l10 18 M140 58 l-10 18" stroke="#888" stroke-width="2" fill="none"/>
+          <circle cx="135" cy="67" r="3" fill="#888"/>
+        </svg>
+      </div>
+      <div class="fig"><p><b>Рисунок 4.</b> Чёрная и белая одинаковые в ряд</p>
+        <svg viewBox="0 0 220 140" aria-label="Две одинаковые хромосомы разного цвета в ряд">
+          <line x1="110" y1="10" x2="110" y2="130" stroke="#bbb" stroke-dasharray="3 3"/>
+          <line x1="30" y1="20" x2="190" y2="120" stroke="#9aa" />
+          <line x1="30" y1="120" x2="190" y2="20" stroke="#9aa" />
+          <path d="M70 52 l16 28 M86 52 l-16 28" stroke="#222" stroke-width="2" fill="none"/>
+          <circle cx="78" cy="66" r="3" fill="#222"/>
+          <path d="M134 52 l16 28 M150 52 l-16 28" stroke="#888" stroke-width="2" fill="none"/>
+          <circle cx="142" cy="66" r="3" fill="#888"/>
+        </svg>
+      </div>
+    </div>
+    <label for="g1">Рисунок 1</label>
+    <select id="g1"></select>
+    <label for="g2">Рисунок 2</label>
+    <select id="g2"></select>
+    <label for="g3">Рисунок 3</label>
+    <select id="g3"></select>
+    <label for="g4">Рисунок 4</label>
+    <select id="g4"></select>
+    <p><button type="button" id="chkFig">Проверить ответы</button></p>
+    <p id="figResult"></p>
+    <h3>Разбор</h3>
+    <p>Вывод держится на раскладке хромосом на экваторе: в один ряд без пар — метафаза митоза или мейоза II; парами друг над другом (биваленты) — метафаза I.</p>
+    <ol>
+      <li><b>Метафаза митоза, 2n4c.</b> Четыре двухроматидные хромосомы в один ряд, без пар. Две тёмные и две светлые — две пары гомологов, но бивалентов нет. 4 хромосомы и 8 молекул ДНК.</li>
+      <li><b>Метафаза I мейоза, 2n4c.</b> На экваторе две пары, тёмная над светлой — биваленты. 4 хромосомы и 8 молекул ДНК.</li>
+      <li><b>Метафаза II мейоза, n2c.</b> Две хромосомы разного размера в один ряд, гомологов нет: клетка уже гаплоидная. 2 хромосомы и 4 молекулы ДНК.</li>
+      <li><b>Наиболее вероятно: метафаза митоза клетки 2n = 2, набор 2n4c.</b> Одна тёмная и одна светлая одинакового размера стоят в один ряд, а не друг над другом, значит это не бивалент. По цвету и размеру похожи на пару гомологов, поэтому скорее митоз, а не метафаза II. 2 хромосомы и 4 молекулы ДНК.</li>
+    </ol>
   </article>
 
-  <article class="card">
-    <h2 style="margin-top:0">Сперматогенез</h2>
-    <p class="q">Образование сперматозоидов: из одной клетки получаются четыре сперматозоида.</p>
-    <div style="overflow-x:auto">
-    <table class="sheet">
+  <article class="card" id="sperm">
+    <h3>Сперматогенез</h3>
+    <p>Образование сперматозоидов. Из одной клетки в итоге получаются четыре сперматозоида. Оригинальный конспект с пометками недоступен, ниже схема-таблица периодов.</p>
+    <div class="wrap">
+    <table>
       <thead><tr><th>Период</th><th>Что происходит</th><th>Набор</th></tr></thead>
       <tbody>
-        <tr><td>Размножение</td><td>Сперматогонии делятся митозом</td><td>2n2c, перед делением 2n4c</td></tr>
-        <tr><td>Рост</td><td>Сперматоцит I порядка</td><td>2n4c</td></tr>
-        <tr><td>Мейоз I</td><td>Два сперматоцита II порядка</td><td>n2c</td></tr>
-        <tr><td>Мейоз II</td><td>Четыре сперматиды</td><td>nc</td></tr>
-        <tr><td>Формирование</td><td>Сперматозоиды</td><td>nc</td></tr>
+        <tr><td>Размножение</td><td>Сперматогонии делятся митозом</td><td>обычно 2n2c, перед делением 2n4c</td></tr>
+        <tr><td>Рост</td><td>Сперматоцит I порядка растёт, ДНК уже удвоена</td><td>2n4c</td></tr>
+        <tr><td>Созревание, мейоз I</td><td>Два сперматоцита II порядка</td><td>n2c</td></tr>
+        <tr><td>Созревание, мейоз II</td><td>Четыре сперматиды</td><td>nc</td></tr>
+        <tr><td>Формирование</td><td>Сперматиды становятся сперматозоидами</td><td>nc</td></tr>
       </tbody>
     </table>
     </div>
   </article>
 
-  <article class="card">
-    <h2 style="margin-top:0">Овогенез</h2>
-    <p class="q">Образование яйцеклеток. Деления неравные, поэтому из одной клетки выходит одна яйцеклетка, а не четыре.</p>
-    <div style="overflow-x:auto">
-    <table class="sheet">
+  <article class="card" id="ovo">
+    <h3>Овогенез</h3>
+    <p>Образование яйцеклеток. Деления неравные, поэтому из одной клетки выходит одна яйцеклетка, а не четыре. Оригинальный конспект недоступен, ниже схема-таблица.</p>
+    <div class="wrap">
+    <table>
       <thead><tr><th>Период</th><th>Что происходит</th><th>Набор</th></tr></thead>
       <tbody>
         <tr><td>Размножение</td><td>Оогонии делятся митозом</td><td>2n2c, перед делением 2n4c</td></tr>
-        <tr><td>Рост</td><td>Ооцит I порядка набирает запас</td><td>2n4c</td></tr>
-        <tr><td>Мейоз I</td><td>Ооцит II порядка и первое полярное тельце</td><td>n2c</td></tr>
-        <tr><td>Мейоз II</td><td>Одна яйцеклетка и полярные тельца, которые погибают</td><td>nc</td></tr>
+        <tr><td>Рост</td><td>Ооцит I порядка накапливает запас веществ</td><td>2n4c</td></tr>
+        <tr><td>Мейоз I</td><td>Ооцит II порядка и первичное полярное тельце</td><td>n2c</td></tr>
+        <tr><td>Мейоз II</td><td>Одна яйцеклетка и вторичные полярные тельца, которые погибают</td><td>nc</td></tr>
       </tbody>
     </table>
     </div>
-    <p>Второе деление мейоза заканчивается после оплодотворения.</p>
+    <p>Второе деление мейоза завершается после оплодотворения (так было помечено на конспекте).</p>
   </article>
 </section>
 
-<section class="panel" id="panel-cheat" data-panel="cheat">
-  <h2>Шпаргалка: наборы n и c</h2>
-  <p class="lead">n — число хромосомных наборов, c — количество ДНК. После S-периода ДНК удваивается (c растёт), число хромосом n пока то же.</p>
-  <div class="card" style="padding:8px 6px 4px">
-    <div style="overflow-x:auto">
-    <table class="sheet">
-      <thead><tr><th>Фаза</th><th>Митоз</th><th>Мейоз I</th><th>Мейоз II</th></tr></thead>
-      <tbody>
-        <tr><td>Интерфаза до S</td><td>2n2c</td><td>2n2c</td><td>—</td></tr>
-        <tr><td>После S, G2</td><td>2n4c</td><td>2n4c</td><td>ДНК не копируется</td></tr>
-        <tr><td>Профаза</td><td>2n4c</td><td>2n4c</td><td>n2c</td></tr>
-        <tr><td>Метафаза</td><td>2n4c</td><td>2n4c</td><td>n2c</td></tr>
-        <tr><td>Анафаза</td><td>4n4c</td><td>n2c на каждом полюсе</td><td>nc на каждом полюсе</td></tr>
-        <tr><td>Телофаза</td><td>2n2c в каждой клетке</td><td>n2c</td><td>nc</td></tr>
-      </tbody>
-    </table>
-    </div>
-  </div>
+<section id="cheat">
+  <h2>Краткая шпаргалка</h2>
   <div class="card">
-    <p><b>Коротко.</b> Митоз не меняет набор: было 2n2c, после деления снова 2n2c в двух одинаковых клетках.</p>
-    <p>Мейоз I разводит гомологи: из 2n4c получаются клетки n2c. Мейоз II разводит хроматиды: из n2c получаются клетки nc.</p>
+    <p>Интерфаза: G1 (рост, 2n2c) → S (репликация ДНК, 2n4c, начинается удвоение центриолей) → G2 (белки веретена). Из G1 клетка может выйти в G0 или в апоптоз.</p>
+    <p>Митоз не меняет плоидность, две идентичные клетки 2n2c: профаза — спирализация, распад оболочки и ядрышка, центриоли к полюсам, веретено; метафаза — хромосомы на экваторе; анафаза — сестринские хроматиды к полюсам; телофаза — оболочки, деспирализация, цитокинез.</p>
+    <p>Мейоз: два деления, между ними нет репликации ДНК. Мейоз I (редукционное): конъюгация, кроссинговер, биваленты, расхождение гомологов — клетки n2c. Мейоз II: расходятся сестринские хроматиды — четыре клетки nc. В мейозе I нить веретена крепится с одной стороны центромеры, в митозе и мейозе II — с двух.</p>
   </div>
 </section>
 
-<section class="panel" id="panel-check" data-panel="check">
-  <h2>Проверь себя</h2>
-  <p class="lead">Выбери номер домашки, впиши ответ как в бланке и проверь. Для схем 194–205 можно писать «2 и 311232» или только таблицу.</p>
+<section id="answers">
+  <h2>Все ответы к заданиям 172–205</h2>
+  <div class="warn-box">
+    В 201 на схеме набор 2n2c есть только у исходной клетки до репликации, но у неё нет номера; таблица соответствия — 112211. В 203 у пункта Д (расхождение гомологов) среди цифр 1, 2 и 3 подходящей стадии нет: это цифра 9.
+  </div>
+  <div class="wrap card" style="padding:0">
+  <table>
+    <thead><tr><th>Задание</th><th>Ответ</th><th>Комментарий</th></tr></thead>
+    <tbody>
+
+<tr><td>172</td><td>208</td><td></td></tr>
+<tr><td>173</td><td>8</td><td></td></tr>
+<tr><td>174</td><td>246</td><td></td></tr>
+<tr><td>175</td><td>125</td><td></td></tr>
+<tr><td>176</td><td>135</td><td></td></tr>
+<tr><td>177</td><td>124</td><td></td></tr>
+<tr><td>178</td><td>146</td><td></td></tr>
+<tr><td>179</td><td>245</td><td></td></tr>
+<tr><td>180</td><td>235</td><td></td></tr>
+<tr><td>181</td><td>136</td><td></td></tr>
+<tr><td>182</td><td>356</td><td></td></tr>
+<tr><td>183</td><td>124</td><td></td></tr>
+<tr><td>184</td><td>234</td><td></td></tr>
+<tr><td>185</td><td>231654</td><td></td></tr>
+<tr><td>186</td><td>41523</td><td></td></tr>
+<tr><td>187</td><td>624153</td><td></td></tr>
+<tr><td>188</td><td>214365</td><td></td></tr>
+<tr><td>189</td><td>12453</td><td></td></tr>
+<tr><td>190</td><td>164532</td><td></td></tr>
+<tr><td>191</td><td>324651</td><td></td></tr>
+<tr><td>192</td><td>51432</td><td></td></tr>
+<tr><td>193</td><td>452316</td><td></td></tr>
+<tr><td>194</td><td>2 и 311232</td><td></td></tr>
+<tr><td>195</td><td>3 и 132113</td><td></td></tr>
+<tr><td>196</td><td>8 и 211222</td><td></td></tr>
+<tr><td>197</td><td>6 и 122212</td><td></td></tr>
+<tr><td>198</td><td>6 и 131211</td><td></td></tr>
+<tr><td>199</td><td>4 и 233213</td><td></td></tr>
+<tr><td>200</td><td>5 и 332131</td><td></td></tr>
+<tr><td>201</td><td>112211</td><td class="warn">У 2n2c нет номера на схеме</td></tr>
+<tr><td>202</td><td>7 и 213312</td><td></td></tr>
+<tr><td>203</td><td>5 и 1311?1</td><td class="warn">Пункт Д не сопоставляется с 1–3</td></tr>
+<tr><td>204</td><td>4 и 232121</td><td></td></tr>
+<tr><td>205</td><td>8 и 231313</td><td></td></tr>
+
+    </tbody>
+  </table>
+  </div>
   <div class="card">
-    <label class="field" for="selfId">Номер задания</label>
+    <h3>Проверь себя</h3>
+    <p>Выбери номер, впиши ответ как в бланке (например 246, 231654 или 2 и 311232) и нажми «Проверить».</p>
+    <label for="selfId">Номер задания</label>
     <select id="selfId"></select>
-    <label class="field" for="selfAns">Твой ответ</label>
+    <label for="selfAns">Твой ответ</label>
     <input type="text" id="selfAns" placeholder="например 208" autocomplete="off">
-    <p><button type="button" class="btn" id="selfBtn" style="margin-top:12px">Проверить</button></p>
+    <p><button type="button" id="selfBtn">Проверить</button></p>
     <p id="selfOut"></p>
   </div>
 </section>
+
+<section id="tasks">
+  <h2>Задания 172–205 с решениями</h2>
+  <p class="muted">Нажми номер, чтобы раскрыть условие и решение. У заданий 194–205 есть схемы из распечатки.</p>
+<details id="t172">
+<summary><b>172.</b> Ответ: 208</summary>
+<div class="body">
+<p>Сколько молекул ДНК содержится в ядре клетки перед началом митотического деления, если в исходной клетке содержится 104 хромосомы?</p>
+
+<p>В исходной клетке (до S-периода) 104 хромосомы, каждая из одной молекулы ДНК: набор 2n2c. Перед митозом ДНК уже удвоилась: хромосом по-прежнему 104, но каждая из двух хроматид. Молекул ДНК: 104 × 2 = 208, набор 2n4c.</p>
+
+</div>
+</details>
+
+<details id="t173">
+<summary><b>173.</b> Ответ: 8</summary>
+<div class="body">
+<p>В результате митоза из генеративной клетки пылинки смородины образовался спермий, содержащий 8 хромосом. Определите количество хромосом в генеративной клетке пыльцевого зерна.</p>
+
+<p>Спермии образуются митозом из генеративной клетки. Митоз не меняет число хромосом, поэтому в генеративной клетке тоже 8 (гаплоидный набор пыльцевого зерна).</p>
+
+</div>
+</details>
+
+<details id="t174">
+<summary><b>174.</b> Ответ: 246</summary>
+<div class="body">
+<p>Какие процессы происходят во время митоза? 1) рост дочерних клеток  2) формирование веретена деления  3) конъюгация гомологичных хромосом  4) спирализация хромосом  5) удвоение центриолей  6) расхождение сестринских хроматид к полюсам клетки</p>
+
+<p>Верно 2, 4, 6: веретено и спирализация — профаза, хроматиды расходятся в анафазе. Неверно: рост дочерних клеток и удвоение центриолей — интерфаза; конъюгация — мейоз I.</p>
+
+</div>
+</details>
+
+<details id="t175">
+<summary><b>175.</b> Ответ: 125</summary>
+<div class="body">
+<p>Какие процессы происходят во время интерфазы перед митозом? 1) репликация ДНК  2) синтез белков веретена деления  3) восстановление ядрышек  4) расхождение центриолей к полюсам клетки  5) увеличение числа митохондрий и пластид  6) обмен гомологичными участками между хромосомами</p>
+
+<p>Верно 1, 2, 5: репликация — S, белки веретена — G2, органеллы размножаются в интерфазе. Неверно: ядрышко восстанавливается в телофазе, центриоли расходятся в профазе, обмен участками — кроссинговер в профазе I.</p>
+
+</div>
+</details>
+
+<details id="t176">
+<summary><b>176.</b> Ответ: 135</summary>
+<div class="body">
+<p>Какие процессы характерны для телофазы митоза? 1) деспирализация хромосом у полюсов клетки  2) расхождение хроматид к полюсам клетки  3) образование вокруг хромосом ядерных оболочек  4) синтез молекул ДНК и органических веществ  5) разрушение веретена деления  6) выстраивание хромосом вдоль экватора клетки</p>
+
+<p>Верно 1, 3, 5. Неверно: расхождение хроматид — анафаза, синтез ДНК — интерфаза, экватор — метафаза.</p>
+
+</div>
+</details>
+
+<details id="t177">
+<summary><b>177.</b> Ответ: 124</summary>
+<div class="body">
+<p>Какие процессы происходят во время профазы митоза? 1) спирализация хромосом, их укорочение  2) разрушение ядерной оболочки и ядрышка  3) расположение хромосом по экватору клетки  4) начало расхождения центриолей к полюсам клетки  5) разрушение веретена деления  6) разделение сестринских хроматид</p>
+
+<p>Верно 1, 2, 4. Неверно: экватор — метафаза, разрушение веретена — телофаза, разделение хроматид — анафаза.</p>
+
+</div>
+</details>
+
+<details id="t178">
+<summary><b>178.</b> Ответ: 146</summary>
+<div class="body">
+<p>Что происходит во время профазы I мейоза? 1) конъюгация хромосом  2) цитокинез  3) уменьшение плоидности  4) кроссинговер  5) образование метафазной пластинки  6) спирализация хромосом</p>
+
+<p>Верно 1, 4, 6. Неверно: цитокинез — в конце деления, плоидность уменьшается в анафазе I / телофазе I, пластинка — метафаза I.</p>
+
+</div>
+</details>
+
+<details id="t179">
+<summary><b>179.</b> Ответ: 245</summary>
+<div class="body">
+<p>Какие процессы характерны для интерфазы митоза? 1) выстраивание хромосом по экватору клетки  2) репликация молекул ДНК  3) расхождение хроматид к полюсам клетки  4) синтез молекул АТФ  5) удвоение центриолей клеточного центра  6) разрушение оболочек ядра</p>
+
+<p>Верно 2, 4, 5. Неверно: экватор — метафаза, расхождение хроматид — анафаза, оболочка ядра разрушается в профазе.</p>
+
+</div>
+</details>
+
+<details id="t180">
+<summary><b>180.</b> Ответ: 235</summary>
+<div class="body">
+<p>Какие признаки характерны для мейоза у животных? 1) образование соматических клеток  2) короткая интерфаза перед вторым делением  3) наличие двух последовательных делений  4) образование двух клеток, идентичных материнской  5) расхождение гомологичных хромосом в разные клетки  6) наличие только одного деления, состоящего из четырёх фаз</p>
+
+<p>Верно 2, 3, 5. Пункты 1, 4, 6 описывают митоз.</p>
+
+</div>
+</details>
+
+<details id="t181">
+<summary><b>181.</b> Ответ: 136</summary>
+<div class="body">
+<p>Что характерно для мейоза у животных? 1) образование половых клеток  2) формирование спор для бесполого размножения  3) уменьшение числа хромосом в два раза  4) сохранение диплоидного набора хромосом  5) образование только двух дочерних клеток  6) формирование четырёх гаплоидных клеток</p>
+
+<p>Верно 1, 3, 6. Споры — не «мейоз у животных». Диплоидный набор и две дочерние клетки — митоз.</p>
+
+</div>
+</details>
+
+<details id="t182">
+<summary><b>182.</b> Ответ: 356</summary>
+<div class="body">
+<p>Какие особенности отличают мейоз от митоза? 1) происходит только один цитокинез  2) образуется две дочерние клетки, идентичные материнской  3) происходит два деления с короткой интерфазой между ними  4) расходятся только сестринские хроматиды  5) образуется четыре гаплоидные клетки  6) происходит обмен генами между гомологичными хромосомами</p>
+
+<p>Верно 3, 5, 6. Пункты 1, 2, 4 — признаки митоза. В мейозе I расходятся гомологи, цитокинез бывает дважды.</p>
+
+</div>
+</details>
+
+<details id="t183">
+<summary><b>183.</b> Ответ: 124</summary>
+<div class="body">
+<p>Какие понятия используют для описания митоза животной клетки? 1) ДНК  2) хромосома  3) рибосома  4) клеточный центр  5) транскрипция  6) трансляция</p>
+
+<p>Верно 1, 2, 4: митоз описывают через ДНК, хромосомы и клеточный центр (веретено). Рибосома, транскрипция и трансляция — биосинтез белка в интерфазе.</p>
+
+</div>
+</details>
+
+<details id="t184">
+<summary><b>184.</b> Ответ: 234</summary>
+<div class="body">
+<p>Какие термины используют для описания интерфазы митоза животной клетки? 1) веретено деления  2) рост клетки  3) репликация  4) биосинтез  5) конъюгация  6) цитокинез</p>
+
+<p>Верно 2, 3, 4. Веретено и цитокинез — сам митоз, конъюгация — мейоз I.</p>
+
+</div>
+</details>
+
+<details id="t185">
+<summary><b>185.</b> Ответ: 231654</summary>
+<div class="body">
+<p>Последовательность событий в процессе деления клетки митозом. 1) разделение центромер двухроматидных хромосом  2) спирализация хромосом  3) образование метафазной пластинки  4) завершение деления цитоплазмы  5) образование ядерной оболочки  6) расхождение хромосом к полюсам клетки</p>
+
+<p>Спирализация (2) → метафазная пластинка (3) → деление центромер (1) → хромосомы к полюсам (6) → ядерная оболочка (5) → цитокинез (4).</p>
+
+</div>
+</details>
+
+<details id="t186">
+<summary><b>186.</b> Ответ: 41523</summary>
+<div class="body">
+<p>Последовательность событий в ходе интерфазы и митоза. 1) спирализация хромосом  2) расхождение сестринских хроматид к полюсам клетки  3) образование двух идентичных дочерних клеток  4) удвоение молекул ДНК  5) размещение хромосом в плоскости экватора клетки</p>
+
+<p>Удвоение ДНК (4) → спирализация (1) → экватор (5) → хроматиды к полюсам (2) → две дочерние клетки (3).</p>
+
+</div>
+</details>
+
+<details id="t187">
+<summary><b>187.</b> Ответ: 624153</summary>
+<div class="body">
+<p>Последовательность событий в мейозе диплоидной клетки. 1) формирование ядер n2c  2) образование бивалентов  3) формирование ядер nc  4) расхождение гомологичных двухроматидных хромосом  5) расхождение сестринских хроматид  6) спирализация хромосом</p>
+
+<p>Спирализация (6) → биваленты (2) → гомологи расходятся (4) → ядра n2c (1) → сестринские хроматиды (5) → ядра nc (3).</p>
+
+</div>
+</details>
+
+<details id="t188">
+<summary><b>188.</b> Ответ: 214365</summary>
+<div class="body">
+<p>Последовательность событий в интерфазе и мейозе. 1) сближение гомологичных хромосом  2) удвоение ДНК  3) расположение бивалентов в экваториальной плоскости клетки  4) обмен участками между гомологичными хромосомами  5) деконденсация хромосом  6) расхождение однохроматидных хромосом</p>
+
+<p>Удвоение ДНК (2) → сближение гомологов (1) → обмен участками (4) → биваленты на экваторе (3) → однохроматидные хромосомы расходятся в анафазе II (6) → деконденсация (5).</p>
+
+</div>
+</details>
+
+<details id="t189">
+<summary><b>189.</b> Ответ: 12453</summary>
+<div class="body">
+<p>Последовательность изменений в первом делении мейоза. 1) конъюгация  2) кроссинговер  3) образование ядерных оболочек  4) расположение бивалентов в экваториальной зоне  5) расхождение гомологичных двухроматидных хромосом к полюсам клетки</p>
+
+<p>Конъюгация (1) → кроссинговер (2) → биваленты на экваторе (4) → гомологи к полюсам (5) → ядерные оболочки (3).</p>
+
+</div>
+</details>
+
+<details id="t190">
+<summary><b>190.</b> Ответ: 164532</summary>
+<div class="body">
+<p>Последовательность событий в процессе деления клетки митозом. 1) компактизация хромосом  2) завершение деления цитоплазмы  3) образование ядерной оболочки  4) выстраивание хромосом по экватору клетки  5) движение хромосом к полюсам клетки  6) прикрепление нитей веретена деления к хромосомам</p>
+
+<p>Компактизация (1) → нити веретена крепятся (6) → экватор (4) → к полюсам (5) → ядерная оболочка (3) → цитокинез (2).</p>
+
+</div>
+</details>
+
+<details id="t191">
+<summary><b>191.</b> Ответ: 324651</summary>
+<div class="body">
+<p>Последовательность событий в первом делении мейоза. 1) цитокинез  2) кроссинговер  3) конъюгация  4) расположение бивалентов по экватору клетки  5) формирование ядерных оболочек  6) расхождение гомологичных хромосом к полюсам клетки</p>
+
+<p>Конъюгация (3) → кроссинговер (2) → биваленты на экваторе (4) → гомологи к полюсам (6) → ядерные оболочки (5) → цитокинез (1).</p>
+
+</div>
+</details>
+
+<details id="t192">
+<summary><b>192.</b> Ответ: 51432</summary>
+<div class="body">
+<p>Последовательность событий в мейозе. 1) кроссинговер гомологичных хромосом  2) образование четырёх клеток с гаплоидным набором хромосом  3) деление центромер с последующим расхождением сестринских хроматид  4) расхождение двухроматидных гомологичных хромосом к полюсам клетки  5) сближение гомологичных хромосом</p>
+
+<p>Сближение гомологов (5) → кроссинговер (1) → гомологи к полюсам, мейоз I (4) → центромеры и хроматиды, мейоз II (3) → четыре гаплоидные клетки (2).</p>
+
+</div>
+</details>
+
+<details id="t193">
+<summary><b>193.</b> Ответ: 452316</summary>
+<div class="body">
+<p>Последовательность событий в интерфазе и последующем митозе. 1) деспирализация хромосом  2) расположение хромосом в плоскости экватора  3) расхождение хроматид к полюсам клетки  4) удвоение ДНК  5) синтез белков для формирования веретена деления  6) завершение деления цитоплазмы</p>
+
+<p>Удвоение ДНК в S (4) → белки веретена в G2 (5) → экватор (2) → хроматиды к полюсам (3) → деспирализация (1) → цитокинез (6). Профаза отдельным пунктом не выделена.</p>
+
+</div>
+</details>
+
+<details id="t194">
+<summary><b>194.</b> Ответ: 2 и 311232</summary>
+<div class="body">
+<p>1) Каким номером обозначена стадия, из которой клетка может перейти непосредственно в апоптоз? 2) Соответствие процессов и стадий 1, 2, 3: А) удвоение ДНК  Б) образование ядерной оболочки  В) деспирализация хромосом  Г) рост клетки  Д) удвоение центриолей  Е) активный метаболизм растущей клетки</p>
+<p><img src="img/194.jpg" alt="Схема к заданию 194"></p>
+<p>По часовой стрелке: 5 — профаза, 6 — метафаза, 7 — анафаза, 1 — телофаза, 2 — G1 (стрелка к 8 = G0), 3 — S, 4 — G2. Из G1 (цифра 2) клетка может перейти в S, в G0 или в апоптоз. Соответствие: А — S (3); Б и В — телофаза (1); Г и Е — G1 (2); Д — удвоение центриолей начинается в S (3; G2 на схеме — 4, её в списке нет). Итого 311232.</p>
+
+</div>
+</details>
+
+<details id="t195">
+<summary><b>195.</b> Ответ: 3 и 132113</summary>
+<div class="body">
+<p>1) Каким номером обозначен синтетический период интерфазы? 2) Соответствие со стадиями 1, 2, 3: А) сокращение нитей веретена  Б) образование двухроматидных хромосом  В) активный рост клетки  Г) выстраивание хромосом по экватору  Д) увеличение и восстановление плоидности клетки  Е) удвоение клеточных центров</p>
+<p><img src="img/195.jpg" alt="Схема к заданию 195"></p>
+<p>Закрашенный сектор 1 — митоз, 2 — G1, 3 — S, 4 — G2, 5 — выход в G0. Синтетический период — 3. Соответствие: А и Г — митоз (1); Б и Е — S (3); В — G1 (2); Д — в митозе набор временно меняется и затем восстанавливается до 2n2c (1). Итого 132113.</p>
+
+</div>
+</details>
+
+<details id="t196">
+<summary><b>196.</b> Ответ: 8 и 211222</summary>
+<div class="body">
+<p>1) Каким номером обозначена стадия, во время которой биваленты образуют пластину в центре клетки? 2) Соответствие со способами 1 и 2: А) образуются половые клетки у животных  Б) обеспечивается рост организмов  В) образуются клоны  Г) формируются споры растений  Д) обеспечивается комбинативная изменчивость  Е) происходит два деления</p>
+<p><img src="img/196.jpg" alt="Схема к заданию 196"></p>
+<p>Столбец 1 — митоз, столбец 2 — мейоз. Биваленты на экваторе — метафаза I, цифра 8. А, Г, Д, Е — мейоз (2); Б и В — митоз (1). Итого 211222.</p>
+
+</div>
+</details>
+
+<details id="t197">
+<summary><b>197.</b> Ответ: 6 и 122212</summary>
+<div class="body">
+<p>1) Каким номером обозначена стадия, при которой дочерние клетки имеют плоидность 2n2c? 2) Соответствие со способами 1 и 2: А) идентичный материнскому хромосомный набор дочерних клеток  Б) расхождение гомологичных несестринских хромосом в разные клетки  В) возможно деление гаплоидных клеток  Г) конъюгация гомологичных хромосом  Д) одна репликация ДНК и только одно деление  Е) обмен генами между гомологичными хромосомами</p>
+<p><img src="img/197.jpg" alt="Схема к заданию 197"></p>
+<p>Дочерние клетки 2n2c — результат митоза, цифра 6. А и Д — митоз (1); Б, В, Г, Е — мейоз (2). Итого 122212.</p>
+
+</div>
+</details>
+
+<details id="t198">
+<summary><b>198.</b> Ответ: 6 и 131211</summary>
+<div class="body">
+<p>1) Каким номером обозначена фаза митоза, во время которой происходит распределение митохондрий между дочерними клетками? 2) Соответствие со фазами 1, 2, 3: А) компактизация хромосом  Б) образование метафазной пластинки  В) исчезновение ядрышка  Г) движение хромосом к экватору клетки  Д) начало формирования веретена деления  Е) исчезновение ядерной оболочки</p>
+<p><img src="img/198.jpg" alt="Схема к заданию 198"></p>
+<p>1 — профаза, 2 — прометафаза (движение к экватору), 3 — метафаза, 4–5 — анафаза, 6 — телофаза и цитокинез. Митохондрии распределяются при цитокинезе — рисунок 6. А, В, Д, Е в школьной программе относят к профазе (1); Б — метафаза (3); Г — рисунок 2. Итого 131211.</p>
+
+</div>
+</details>
+
+<details id="t199">
+<summary><b>199.</b> Ответ: 4 и 233213</summary>
+<div class="body">
+<p>1) Каким номером обозначена фаза, во время которой происходит конъюгация? 2) Соответствие со фазами 1, 2, 3: А) движение хромосом к полюсам клетки  Б) выстраивание неконъюгирующих двухроматидных хромосом в одной плоскости  В) наличие в клетке 1n2c хромосом  Г) укорачивание нитей веретена деления  Д) выстраивание бивалентов по экватору клетки  Е) прикрепление к центромере нитей от обоих полюсов клетки</p>
+<p><img src="img/199.jpg" alt="Схема к заданию 199"></p>
+<p>Это мейоз. 4 — профаза I (конъюгация). 1 — метафаза I, 2 — анафаза I, 3 — метафаза II. А и Г — анафаза I (2); Б, В, Е — метафаза II (3); Д — метафаза I (1). Итого 233213.</p>
+
+</div>
+</details>
+
+<details id="t200">
+<summary><b>200.</b> Ответ: 5 и 332131</summary>
+<div class="body">
+<p>1) Каким номером обозначена стадия митоза, во время которой происходит спирализация хромосом? 2) Соответствие со стадиями 1, 2, 3: А) деконденсация хромосом  Б) образование ядерных мембран  В) расхождение дочерних хромосом  Г) формирование метафазной пластинки  Д) исчезновение нитей веретена деления  Е) наличие 2n4c хромосом</p>
+<p><img src="img/200.jpg" alt="Схема к заданию 200"></p>
+<p>5 — профаза (спирализация), 1 — метафаза, 2 — анафаза, 3 — телофаза. А, Б, Д — телофаза (3); В — анафаза (2); Г и Е — метафаза (1). Итого 332131.</p>
+
+</div>
+</details>
+
+<details id="t201">
+<summary><b>201.</b> Ответ: таблица 112211; у 2n2c нет номера</summary>
+<div class="body">
+<p>1) Каким номером обозначена стадия деления, во время которой плоидность 2n2c? 2) Соответствие со стадиями 1 и 2: А) уменьшение вдвое числа хромосом  Б) конъюгация гомологичных хромосом  В) образование четырёх клеток с гаплоидными ядрами  Г) расхождение однохроматидных хромосом к полюсам  Д) расхождение гомологичных двухроматидных хромосом к полюсам  Е) кроссинговер</p>
+<p><img src="img/201.jpg" alt="Схема к заданию 201"></p>
+<p>Скобка 1 — мейоз I, скобка 2 — мейоз II. Набор 2n2c есть только у исходной клетки до репликации, и у неё нет номера. После репликации и в мейозе I — 2n4c, после мейоза I — n2c, в конце — nc. Соответствие без спора: А, Б, Д, Е — мейоз I (1); В и Г — мейоз II (2). Итого 112211.</p>
+<p class="note">Если в задании опечатка и имелось в виду n2c — ставь 6 (метафаза II). Если 2n4c — 3 или 4.</p>
+</div>
+</details>
+
+<details id="t202">
+<summary><b>202.</b> Ответ: 7 и 213312</summary>
+<div class="body">
+<p>1) Каким номером обозначено деление клетки, во время которого происходит редукция числа хромосом? 2) Соответствие со стадиями 1, 2, 3: А) движение хромосом к полюсам  Б) образование метафазной пластинки  В) деспирализация хромосом  Г) формирование четырёх ядер  Д) расположение бивалентов в экваториальной плоскости  Е) деление цитоплазмы клетки</p>
+<p><img src="img/202.jpg" alt="Схема к заданию 202"></p>
+<p>Скобка 7 — мейоз I (редукционное деление), скобка 8 — мейоз II. 1 — метафаза I, 2 — анафаза/телофаза I, 3 — четыре клетки. А и Е — рисунок 2; Б и Д — рисунок 1; В и Г — рисунок 3. Итого 213312.</p>
+
+</div>
+</details>
+
+<details id="t203">
+<summary><b>203.</b> Ответ: 5; таблица 1311?1</summary>
+<div class="body">
+<p>1) Каким номером обозначен тип деления, в результате которого образуются соматические клетки? 2) Соответствие со фазами 1, 2, 3: А) разрушение ядрышка и ядерной оболочки  Б) деконденсация хромосом  В) расхождение к полюсам центриолей  Г) спирализация хромосом  Д) расхождение гомологичных хромосом  Е) начало формирования веретена деления</p>
+<p><img src="img/203.jpg" alt="Схема к заданию 203"></p>
+<p>Скобка 5 — митоз (соматические клетки), скобка 6 — мейоз. 1 — профаза митоза, 2 — анафаза митоза, 3 — четыре гаплоидные клетки. А, В, Г, Е — профаза, рисунок 1. Б — деконденсация, среди 1–3 это рисунок 3. Д — расхождение гомологов, это цифра 9 (анафаза I), среди 1, 2, 3 подходящей стадии нет. Не ставь в пункте Д цифру 2: там расходятся сестринские хроматиды митоза.</p>
+
+</div>
+</details>
+
+<details id="t204">
+<summary><b>204.</b> Ответ: 4 и 232121</summary>
+<div class="body">
+<p>1) Под каким номером обозначена телофаза 2? 2) Соответствие со стадиями 1, 2, 3: А) биваленты выстраиваются в экваториальных плоскостях  Б) хроматиды расходятся  В) выстраиваются по экватору гомологичные хромосомы  Г) нити веретена прикреплены к центромерам с двух сторон  Д) стадия редукционного деления  Е) содержит гаплоидный набор хромосом</p>
+<p><img src="img/204.jpg" alt="Схема к заданию 204"></p>
+<p>8 — профаза I, 2 — метафаза I, 5 — анафаза I, 7 — телофаза I, 6 — профаза II, 1 — метафаза II, 3 — анафаза II, 4 — телофаза II. А, В и Д — метафаза I (2); Б — анафаза II (3); Г и Е — метафаза II (1). Итого 232121.</p>
+
+</div>
+</details>
+
+<details id="t205">
+<summary><b>205.</b> Ответ: 8 и 231313</summary>
+<div class="body">
+<p>1) Какой цифрой обозначено выстраивание по экватору тетрад? 2) Соответствие со стадиями 1, 2, 3: А) расхождение сестринских хроматид  Б) разделение бивалентов  В) конъюгация и кроссинговер  Г) изменение числа хромосом  Д) расхождение центриолей  Е) расхождение гомологичных двухроматидных хромосом</p>
+<p><img src="img/205.jpg" alt="Схема к заданию 205"></p>
+<p>Те же картинки, другие номера: 1 — профаза I, 8 — метафаза I (тетрады на экваторе), 3 — анафаза I, 2 — анафаза II. А — анафаза II (2); Б, Г, Е — анафаза I (3); В и Д — профаза I (1). Итого 231313.</p>
+
+</div>
+</details>
+
+</section>
+
+<footer>Открытая страница с решениями по биологии. Личных данных на сайте нет.</footer>
 </main>
-<button type="button" class="topbtn" id="topBtn" aria-label="Наверх">↑</button>
-<div id="lightbox" role="dialog" aria-label="Увеличение картинки"><img alt=""></div>
 <script>
-(function(){
-  const KEY = "dz5-done-v2";
-  const ALL = ["172","173","174","175","176","177","178","179","180","181","182","183","184","185","186","187","188","189","190","191","192","193","194","195","196","197","198","199","200","201","202","203","204","205","3794","3822"];
-  function loadDone(){
-    try { return JSON.parse(localStorage.getItem(KEY) || "[]"); } catch(e){ return []; }
-  }
-  function saveDone(arr){ localStorage.setItem(KEY, JSON.stringify(arr)); }
-  function renderProgress(){
-    const done = loadDone();
-    const n = ALL.filter(function(id){ return done.indexOf(id) !== -1; }).length;
-    document.getElementById("progLab").textContent = n + " из " + ALL.length;
-    document.getElementById("progBar").style.width = (100 * n / ALL.length) + "%";
-    document.querySelectorAll('input[type="checkbox"][data-id]').forEach(function(cb){
-      cb.checked = done.indexOf(cb.getAttribute("data-id")) !== -1;
+const PHASES = [
+  { id: "int", label: "Интерфаза" },
+  { id: "pi", label: "Профаза I" },
+  { id: "ti", label: "Телофаза I" },
+  { id: "tii", label: "Телофаза II" }
+];
+function meiCounts(diploid, phase) {
+  const n = diploid / 2;
+  if (phase === "int") return { formula: "2n2c", chr: diploid, dna: diploid, text: "Исходная соматическая клетка до репликации ДНК, хромосомы однохроматидные." };
+  if (phase === "pi") return { formula: "2n4c", chr: diploid, dna: diploid * 2, text: "ДНК удвоилась в S-периоде интерфазы, хромосомы двухроматидные." };
+  if (phase === "ti") return { formula: "n2c", chr: n, dna: diploid, text: "В анафазе I разошлись гомологичные хромосомы, хромосомы остались двухроматидными." };
+  return { formula: "nc", chr: n, dna: n, text: "В анафазе II разошлись сестринские хроматиды, хромосомы однохроматидные." };
+}
+function bindSwitcher(rowId, boxId, textId, diploid, initial) {
+  let cur = initial;
+  const row = document.getElementById(rowId);
+  function render() {
+    const c = meiCounts(diploid, cur);
+    document.getElementById(boxId).innerHTML =
+      "<div><span>Набор</span><b>" + c.formula + "</b></div>" +
+      "<div><span>Хромосомы</span><b>" + c.chr + "</b></div>" +
+      "<div><span>Молекулы ДНК</span><b>" + c.dna + "</b></div>";
+    document.getElementById(textId).textContent = c.text;
+    row.querySelectorAll("button").forEach(function (b) {
+      b.setAttribute("aria-pressed", b.dataset.id === cur ? "true" : "false");
     });
   }
-  document.body.addEventListener("change", function(e){
-    const cb = e.target.closest('input[type="checkbox"][data-id]');
-    if (!cb) return;
-    let done = loadDone();
-    const id = cb.getAttribute("data-id");
-    if (cb.checked) { if (done.indexOf(id) === -1) done.push(id); }
-    else done = done.filter(function(x){ return x !== id; });
-    saveDone(done); renderProgress();
+  PHASES.forEach(function (p) {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "ghost";
+    b.textContent = p.label;
+    b.dataset.id = p.id;
+    b.addEventListener("click", function () { cur = p.id; render(); });
+    row.appendChild(b);
   });
+  render();
+}
+bindSwitcher("ph3794", "c3794", "t3794", 8, "int");
+bindSwitcher("ph3822", "c3822", "t3822", 20, "int");
 
-  function showTab(name){
-    document.querySelectorAll(".panel").forEach(function(p){ p.classList.toggle("on", p.getAttribute("data-panel") === name); });
-    document.querySelectorAll("nav.tabs button").forEach(function(b){ b.setAttribute("aria-selected", b.getAttribute("data-tab") === name ? "true" : "false"); });
-    history.replaceState(null, "", "#" + name);
-    window.scrollTo(0,0);
+const FIG_OPTS = [
+  { v: "", t: "Выбери фазу" },
+  { v: "mm", t: "Метафаза митоза, 2n4c" },
+  { v: "m1", t: "Метафаза I мейоза, 2n4c" },
+  { v: "m2", t: "Метафаза II мейоза, n2c" },
+  { v: "mm2", t: "Метафаза митоза клетки 2n=2, 2n4c" },
+  { v: "am", t: "Анафаза митоза" },
+  { v: "a1", t: "Анафаза I мейоза" }
+];
+const FIG_OK = { g1: "mm", g2: "m1", g3: "m2", g4: "mm2" };
+["g1", "g2", "g3", "g4"].forEach(function (id) {
+  const s = document.getElementById(id);
+  FIG_OPTS.forEach(function (o) {
+    const opt = document.createElement("option");
+    opt.value = o.v; opt.textContent = o.t; s.appendChild(opt);
+  });
+});
+document.getElementById("chkFig").addEventListener("click", function () {
+  const parts = ["g1", "g2", "g3", "g4"].map(function (id, i) {
+    const ok = document.getElementById(id).value === FIG_OK[id];
+    const extra = (id === "g4" && ok) ? " (наиболее вероятный вариант)" : "";
+    return (i + 1) + ": " + (ok ? "верно" : "неверно") + extra;
+  });
+  const all = ["g1", "g2", "g3", "g4"].every(function (id) {
+    return document.getElementById(id).value === FIG_OK[id];
+  });
+  const el = document.getElementById("figResult");
+  el.innerHTML = parts.join(". ") + "." + (all ? " Все четыре рисунка определены верно." : " Сверься с разбором ниже.");
+  el.className = all ? "ok" : "bad";
+});
+
+const SELF_KEY = {
+  "172":"208","173":"8","174":"246","175":"125","176":"135","177":"124","178":"146","179":"245","180":"235","181":"136","182":"356","183":"124","184":"234",
+  "185":"231654","186":"41523","187":"624153","188":"214365","189":"12453","190":"164532","191":"324651","192":"51432","193":"452316",
+  "194":"2311232","195":"3132113","196":"8211222","197":"6122212","198":"6131211","199":"4233213","200":"5332131","201":"112211","202":"7213312","203":"5","204":"4232121","205":"8231313"
+};
+const selfId = document.getElementById("selfId");
+Object.keys(SELF_KEY).forEach(function (k) {
+  const o = document.createElement("option"); o.value = k; o.textContent = k; selfId.appendChild(o);
+});
+function digits(s) { return String(s).replace(/\D/g, ""); }
+document.getElementById("selfBtn").addEventListener("click", function () {
+  const id = selfId.value;
+  const a = digits(document.getElementById("selfAns").value);
+  let ok = false;
+  if (a) {
+    if (id === "201") ok = a.indexOf("112211") !== -1;
+    else if (id === "203") ok = a === "5" || a.indexOf("5") === 0;
+    else ok = a === SELF_KEY[id];
   }
-  document.querySelector("nav.tabs").addEventListener("click", function(e){
-    const b = e.target.closest("button[data-tab]");
-    if (b) showTab(b.getAttribute("data-tab"));
-  });
-  document.querySelectorAll(".pill[data-jump]").forEach(function(a){
-    a.addEventListener("click", function(e){
-      e.preventDefault();
-      showTab("tasks");
-      const el = document.getElementById("t" + a.getAttribute("data-jump"));
-      if (el) setTimeout(function(){ el.scrollIntoView({behavior:"smooth", block:"start"}); }, 50);
-    });
-  });
-  const hash = (location.hash || "#answers").slice(1);
-  if (document.querySelector('[data-panel="'+hash+'"]')) showTab(hash);
-  else showTab("answers");
-
-  var topBtn = document.getElementById("topBtn");
-  topBtn.addEventListener("click", function(){ window.scrollTo({top:0, behavior:"smooth"}); });
-  window.addEventListener("scroll", function(){ topBtn.classList.toggle("show", window.scrollY > 240); }, {passive:true});
-
-  const lb = document.getElementById("lightbox");
-  document.addEventListener("click", function(e){
-    const img = e.target.closest("img.zoom");
-    if (img) { lb.querySelector("img").src = img.src; lb.classList.add("on"); }
-    else if (e.target === lb || e.target === lb.querySelector("img")) lb.classList.remove("on");
-  });
-
-  const PHASES = [
-    {id:"int", label:"Интерфаза"},
-    {id:"pi", label:"Профаза I"},
-    {id:"ti", label:"Телофаза I"},
-    {id:"tii", label:"Телофаза II"}
-  ];
-  function meiCounts(d, phase){
-    const n = d/2;
-    if (phase==="int") return {f:"2n2c", c:d, dna:d, t:"Клетка до копирования ДНК, хромосомы одинарные."};
-    if (phase==="pi") return {f:"2n4c", c:d, dna:d*2, t:"ДНК уже удвоилась, хромосомы из двух хроматид."};
-    if (phase==="ti") return {f:"n2c", c:n, dna:d, t:"Гомологи разошлись, хромосомы всё ещё двойные."};
-    return {f:"nc", c:n, dna:n, t:"Сестринские хроматиды разошлись, хромосомы одинарные."};
-  }
-  function bindSw(rowId, boxId, textId, diploid){
-    let cur = "int";
-    const row = document.getElementById(rowId);
-    function draw(){
-      const x = meiCounts(diploid, cur);
-      document.getElementById(boxId).innerHTML =
-        "<div><span>Набор</span><b>"+x.f+"</b></div>"+
-        "<div><span>Хромосомы</span><b>"+x.c+"</b></div>"+
-        "<div><span>Молекулы ДНК</span><b>"+x.dna+"</b></div>";
-      document.getElementById(textId).textContent = x.t;
-      row.querySelectorAll("button").forEach(function(b){ b.setAttribute("aria-pressed", b.dataset.id===cur ? "true":"false"); });
-    }
-    PHASES.forEach(function(p){
-      const b = document.createElement("button");
-      b.type="button"; b.className="seg"; b.textContent=p.label; b.dataset.id=p.id;
-      b.addEventListener("click", function(){ cur=p.id; draw(); });
-      row.appendChild(b);
-    });
-    draw();
-  }
-  bindSw("ph3794","c3794","t3794",8);
-  bindSw("ph3822","c3822","t3822",20);
-
-  const FIG_OPTS = [
-    {v:"", t:"Выбери фазу"},
-    {v:"mm", t:"Метафаза митоза, 2n4c"},
-    {v:"m1", t:"Метафаза I мейоза, 2n4c"},
-    {v:"m2", t:"Метафаза II мейоза, n2c"},
-    {v:"mm2", t:"Метафаза митоза клетки 2n=2, 2n4c"},
-    {v:"am", t:"Анафаза митоза"},
-    {v:"a1", t:"Анафаза I мейоза"}
-  ];
-  const FIG_OK = {g1:"mm", g2:"m1", g3:"m2", g4:"mm2"};
-  ["g1","g2","g3","g4"].forEach(function(id){
-    const s = document.getElementById(id);
-    FIG_OPTS.forEach(function(o){ const opt=document.createElement("option"); opt.value=o.v; opt.textContent=o.t; s.appendChild(opt); });
-  });
-  document.getElementById("chkFig").addEventListener("click", function(){
-    let score = 0;
-    const lines = ["g1","g2","g3","g4"].map(function(id,i){
-      const ok = document.getElementById(id).value === FIG_OK[id];
-      if (ok) score++;
-      return (i+1)+": " + (ok ? "верно" : "неверно");
-    });
-    const el = document.getElementById("figResult");
-    el.className = "score " + (score===4 ? "ok" : "bad");
-    el.textContent = "Балл: " + score + " из 4. " + lines.join(". ") + ".";
-  });
-
-  const SELF_KEY = {
-    "172":"208","173":"8","174":"246","175":"125","176":"135","177":"124","178":"146","179":"245","180":"235","181":"136","182":"356","183":"124","184":"234",
-    "185":"231654","186":"41523","187":"624153","188":"214365","189":"12453","190":"164532","191":"324651","192":"51432","193":"452316",
-    "194":"2311232","195":"3132113","196":"8211222","197":"6122212","198":"6131211","199":"4233213","200":"5332131","201":"112211","202":"7213312","203":"5","204":"4232121","205":"8231313"
-  };
-  const selfId = document.getElementById("selfId");
-  Object.keys(SELF_KEY).forEach(function(k){ const o=document.createElement("option"); o.value=k; o.textContent=k; selfId.appendChild(o); });
-  function digits(s){ return String(s).replace(/\D/g,""); }
-  document.getElementById("selfBtn").addEventListener("click", function(){
-    const id = selfId.value, a = digits(document.getElementById("selfAns").value);
-    let ok = false;
-    if (a) {
-      if (id==="201") ok = a.indexOf("112211")!==-1;
-      else if (id==="203") ok = a==="5" || a.indexOf("5")===0;
-      else ok = a === SELF_KEY[id];
-    }
-    const out = document.getElementById("selfOut");
-    out.className = ok ? "ok" : "bad";
-    out.textContent = ok ? "Верно." : "Пока не совпало. Загляни во вкладку «Ответы» или открой решение в «Заданиях».";
-  });
-
-  renderProgress();
-})();
+  const out = document.getElementById("selfOut");
+  out.className = ok ? "ok" : "bad";
+  out.textContent = ok ? "Верно." : "Не совпало. Сверь с таблицей выше или открой решение этого номера.";
+});
 </script>
 </body>
 </html>
